@@ -1,0 +1,15 @@
+{
+  "id": "cc-mail-105",
+  "title": "Pre-approved card letter, no notice",
+  "product": "credit_card",
+  "channel": "direct_mail",
+  "source": "in_house",
+  "content": "Good news — you've been pre-approved for the ClearPath Rewards card.\n0% intro APR on purchases for 15 months, then 19.99%–29.99% variable APR. Balance transfers: 0% intro APR for 15 months, then 19.99%–29.99% variable APR; 5% fee (min $5). Cash advances: 29.99% variable APR; 5% fee (min $10). Annual fee: $0.\nRespond by January 15 at clearpath.example/card with code RW-2201.",
+  "expected": [
+    {
+      "ruleId": "FCRA-PRESCREEN",
+      "quoteHint": "you've been pre-approved"
+    }
+  ],
+  "notes": "Prescreen language without the opt-out notice; card terms complete."
+}

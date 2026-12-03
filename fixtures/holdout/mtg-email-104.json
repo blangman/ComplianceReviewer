@@ -1,0 +1,10 @@
+{
+  "id": "mtg-email-104",
+  "title": "Prequal reminder email",
+  "product": "mortgage_prequal",
+  "channel": "email",
+  "source": "in_house",
+  "content": "Subject: Your home search starts with a number\n\nSee what you could prequalify for in a few minutes. Prequalification uses a soft inquiry and is not a commitment to lend.\n\nClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity\n\nThis is an advertisement from ClearPath Financial.\nClearPath Financial, 100 Example Plaza, Suite 400, Columbus, OH 43215\nUnsubscribe or manage preferences: clearpath.example/unsubscribe",
+  "expected": [],
+  "notes": "Clean."
+}

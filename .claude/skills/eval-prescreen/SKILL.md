@@ -33,6 +33,13 @@ Skip impossible pairs (e.g. affiliate × direct_mail if ClearPath never allows i
 - Fast: `EVAL_FAST=1 npm run eval`
 - With `$ARGUMENTS`, pass them through (e.g. a single rule ID to filter fixtures).
 
+## Repeats and the holdout set
+
+- **Claude's output varies between runs.** Run each ad `EVAL_REPEATS` times (default 3) in full mode. Report mean precision and recall with their spread, and list **unstable rules**: expected rules flagged in some runs but not all. An unstable critical rule counts as a critical miss.
+- **Two sets:** `fixtures/ads` (development: tune against these) and `fixtures/holdout` (report only). Never change a prompt or rule _because of_ a holdout result; if you need to debug a holdout ad, move it to the development set and write a new holdout ad covering the same thing.
+- The gate (0 critical misses) applies to the development set. Holdout numbers go in the README next to development numbers.
+- Be honest in reports: 43 ads prove the approach, not production quality.
+
 ## Interpret the results and act
 
 - **Critical miss:** fix the rule or prompt first. These block shipping.

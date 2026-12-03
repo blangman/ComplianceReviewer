@@ -1,0 +1,15 @@
+{
+  "id": "pl-sms-106",
+  "title": "Speed text",
+  "product": "personal_loan",
+  "channel": "sms",
+  "source": "in_house",
+  "content": "ClearPath: Get your money in minutes. Check your personal loan rate at clearpath.example/rate Reply STOP to opt out.",
+  "expected": [
+    {
+      "ruleId": "UDAAP-INSTANT",
+      "quoteHint": "Get your money in minutes"
+    }
+  ],
+  "notes": "Funding is next business day at the earliest."
+}

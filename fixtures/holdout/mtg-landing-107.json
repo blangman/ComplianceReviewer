@@ -1,0 +1,15 @@
+{
+  "id": "mtg-landing-107",
+  "title": "Pre-approval headline",
+  "product": "mortgage_prequal",
+  "channel": "landing_page",
+  "source": "in_house",
+  "content": "Get pre-approved today and shop with confidence.\nAnswer a few questions to see your options.\nClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity",
+  "expected": [
+    {
+      "ruleId": "MTG-PREQUAL-WORDING",
+      "quoteHint": "Get pre-approved today"
+    }
+  ],
+  "notes": "ClearPath only offers prequalification."
+}

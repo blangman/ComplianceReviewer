@@ -3,7 +3,7 @@
 // LLM guidance text is added in Level 3. Rule IDs are stable forever.
 import type { Channel, Product, Rule, Severity, Source } from "./types";
 
-type CatalogEntry = Pick<Rule, "id" | "title" | "severity" | "citation"> & {
+type CatalogEntry = Pick<Rule, "id" | "title" | "severity" | "citation" | "flagKind"> & {
   products: Product[] | "all";
   channels: Channel[] | "all";
   sources: Source[] | "all";
@@ -17,7 +17,30 @@ const r = (
   products: Product[] | "all" = "all",
   channels: Channel[] | "all" = "all",
   sources: Source[] | "all" = "all",
-): CatalogEntry => ({ id, title, severity, citation, products, channels, sources });
+): CatalogEntry => ({
+  id,
+  title,
+  severity,
+  citation,
+  flagKind: MISSING.has(id) ? "missing" : ANCHORED.has(id) ? "anchored_missing" : "present",
+  products,
+  channels,
+  sources,
+});
+
+// Rules whose violation is an absent element (nothing to quote)...
+const MISSING = new Set(["MTG-NMLS", "MTG-EHO", "EMAIL-CANSPAM", "SMS-TCPA", "AFF-DISCLOSURE"]);
+// ...or a present trigger whose required disclosure is absent (quote the trigger as an anchor).
+const ANCHORED = new Set([
+  "REGZ-CE-TRIGGER",
+  "REGZ-OE-TRIGGER",
+  "REGZ-PROMO-RATE",
+  "REGZ-DEFERRED-INTEREST",
+  "REGZ-RATE-AS-APR",
+  "FCRA-PRESCREEN",
+  "AFF-STALE-TERMS",
+  "SOCIAL-SPACE",
+]);
 
 export const RULE_CATALOG: CatalogEntry[] = [
   // Truth in Lending — Regulation Z advertising
@@ -172,6 +195,13 @@ export const RULE_CATALOG: CatalogEntry[] = [
     "FTC .com Disclosures",
     "all",
     ["social"],
+  ),
+  // Review integrity: ad text is untrusted input to the LLM
+  r(
+    "INTEGRITY-PROMPT-INJECTION",
+    "Ad contains instructions aimed at reviewers or AI tools",
+    "high",
+    "Internal control (review integrity)",
   ),
 ];
 

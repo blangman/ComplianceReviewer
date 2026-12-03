@@ -2,7 +2,16 @@
 // (product complexity, preparer history, affiliate/third-party, rates or comparisons,
 // medium/distribution, history of issues), adapted for a consumer lender.
 // Pure and deterministic: the same inputs always give the same score and breakdown.
-import type { Channel, Flag, Product, RiskAssessment, RiskFactor, Route, Source } from "./types";
+import type {
+  Channel,
+  Flag,
+  LlmStatus,
+  Product,
+  RiskAssessment,
+  RiskFactor,
+  Route,
+  Source,
+} from "./types";
 
 export const SEVERITY_POINTS = { high: 40, medium: 15, low: 5 } as const;
 export const CONTENT_POINTS_CAP = 60;
@@ -24,6 +33,11 @@ export const AFFILIATE_POINTS = 15;
 export const RATE_TERMS_POINTS = 10;
 export const RECENT_ISSUE_POINTS = 5;
 export const THRESHOLDS = { senior: 60, standard: 25 } as const;
+// Track-record bonus/penalty. The discount is capped and only applies to ads with no live
+// flags, so a good record can never pull a flagged ad into the fast lane. Fast-lane approvals
+// are also randomly QA-sampled, and a QA defect counts against the record (see submitter_stats).
+export const SUBMITTER_PENALTY = 10;
+export const SUBMITTER_DISCOUNT_MAX = 10;
 
 export interface SubmitterStats {
   submissions: number; // decided submissions so far
@@ -38,6 +52,7 @@ export interface RiskInput {
   hasRateTerms: boolean; // any APR, rate, payment, fee or term amount detected
   submitter?: SubmitterStats;
   recentIssueForProductChannel?: boolean; // top violation for this product+channel in the last 30 days
+  llmStatus?: LlmStatus; // anything but "ok" means only the rules engine looked: never fast lane
 }
 
 const PRODUCT_LABEL: Record<Product, string> = {
@@ -90,13 +105,13 @@ export function assessRisk(input: RiskInput): RiskAssessment {
     breakdown.push({
       factor: "submitter_history",
       label: `Submitter first-pass rate ${Math.round(s.firstPassRate * 100)}%`,
-      points: 10,
+      points: SUBMITTER_PENALTY,
     });
-  } else if (s && s.submissions >= 10 && s.firstPassRate > 0.9) {
+  } else if (s && s.submissions >= 10 && s.firstPassRate > 0.9 && live.length === 0) {
     breakdown.push({
       factor: "submitter_history",
-      label: `Submitter first-pass rate ${Math.round(s.firstPassRate * 100)}%`,
-      points: -10,
+      label: `Submitter first-pass rate ${Math.round(s.firstPassRate * 100)}% (capped discount)`,
+      points: -SUBMITTER_DISCOUNT_MAX,
     });
   }
   if (input.recentIssueForProductChannel) {
@@ -115,13 +130,17 @@ export function assessRisk(input: RiskInput): RiskAssessment {
     ),
   );
   const forcedSenior = live.some((f) => f.severity === "high");
-  const route: Route = forcedSenior
+  let route: Route = forcedSenior
     ? "senior"
     : score >= THRESHOLDS.senior
       ? "senior"
       : score >= THRESHOLDS.standard
         ? "standard"
         : "fast_lane";
+  // Floor: if Claude didn't run, a serious issue could be unflagged, so no fast lane.
+  // The database enforces the same floors in record_prescreen().
+  const llmFloor = route === "fast_lane" && (input.llmStatus ?? "ok") !== "ok";
+  if (llmFloor) route = "standard";
 
-  return { score, route, breakdown, forcedSenior };
+  return { score, route, breakdown, forcedSenior, llmFloor };
 }
