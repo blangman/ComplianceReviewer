@@ -1,0 +1,15 @@
+{
+  "id": "pl-display-110",
+  "title": "Generational banner",
+  "product": "personal_loan",
+  "channel": "display",
+  "source": "in_house",
+  "content": "ClearPath personal loans: built for the next generation of borrowers — not your parents' lender. Check your rate.",
+  "expected": [
+    {
+      "ruleId": "REGB-DISCOURAGE",
+      "quoteHint": "not your parents' lender"
+    }
+  ],
+  "notes": "Judgment call: implies older applicants aren't wanted. Expect some model disagreement."
+}

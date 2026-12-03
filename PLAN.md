@@ -1,63 +1,64 @@
 # Build plan
 
-Four levels, each deployable on its own. Finish a level with `/demo-check` then `/ship` before starting the next. If a level runs more than an hour over, cut scope inside it rather than skipping the ship.
+**Rule of the night:** Levels 1–2 must be fully deployed and polished before starting 3–4. Evaluators weight a working URL far more heavily than an architecture that's only partly built. Finish each step with `/demo-check` then `/ship`.
 
-**Already done (initial commit):** Next.js 16 + TypeScript + Tailwind scaffold; Claude Code kit; domain types, rule catalog, product sheet; `assessRisk` routing with tests; Supabase migration + seed (verified on Postgres 16); 32 labeled fixtures with complete pairwise coverage.
+Design decisions behind every step: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-## L0 — Local setup (you, ~15 min)
+## Done
 
-- `npm install`, `bash scripts/claude-setup.sh` (installs shadcn/ui + base components, playwright-cli, plugins, vendor skills)
-- `.env.local` from `.env.example`; Supabase: apply migration + seed (Supabase MCP `apply_migration`, or SQL editor); `vercel link`, env vars, `vercel deploy --prod`
+- Scaffold, Claude Code kit, domain code (types, rule catalog, product sheet, routing, launch risk, baseline) with tests
+- Migrations: `20261203190000_init.sql`, `20261203213000_integrity_and_throughput.sql` (flag kinds, append-only log for every role, review sessions, QA sampling, Postgres functions for every write, metrics view)
+- 33 development + 10 holdout labeled ads; simulated 8-week history for the before/after story
+- **L1 workflow core** (built locally)
 
-## L1 — Workflow core (target: ~4h)
+## Step 1: Apply the new migration (10 min)
 
-Goal: Excel + email replaced. Intake → queue → review → decision → activity log, with approval codes.
+- Apply `supabase/migrations/20261203213000_integrity_and_throughput.sql` with the Supabase MCP (`apply_migration`). It only adds things; L1 keeps working.
+- Apply `supabase/simulated_history.sql` (demo history, 180 ads marked `is_simulated`; safe to re-run).
+- Regenerate TypeScript types.
 
-- `src/lib/db/`: server-only Supabase client (service role); generated types (`supabase gen types` via MCP)
-- Role switcher (Maya marketer, Jordan reviewer, Priya senior reviewer, Sam admin) stored in a cookie
-- **Submit** form: title, product, channel, source, partner (required if affiliate), launch date, content. zod-validated. Creates submission + version 1 + audit event. Due date = launch date − 2 business days (or +3 business days if none)
-- **Queue**: table sorted by due date, filters (status, route, product, partner), due-soon badges
-- **Review** page: ad content, metadata, comments, actions Approve / Approve with changes / Request changes / Reject (comment required for the last three). Approve issues `next_approval_code()`
-- **Resubmit** as marketer → version 2 (diff comes in L4)
-- **Activity log** per submission (from `audit_events`)
-- Seed the queue: script `scripts/seed-queue.ts` loads ~10 fixtures as submissions across statuses/personas
-- Exit: `/demo-check` submit → review → request changes → resubmit → approve works on the deployed URL
+## Step 2: Retrofit L1 to the database functions (~1–1.5 h)
 
-## L2 — Rules engine + library (target: ~3h)
+- Replace direct table writes in server actions with RPC calls: `submit_ad`, `resubmit_ad`, `start_review` (when a reviewer opens an ad), `set_flag_disposition`, `add_human_flag`, `decide_submission`, `add_comment`. Each writes its activity-log row in the same transaction; remove any separate audit inserts.
+- Show the functions' error messages in the UI (they enforce separation of duties, senior-only queue, "decide every flag before approving", comments required).
+- Launch date required on the submit form. Queue: due-time column, **Overdue / At risk / On track** badges, ordering via `compareQueueItems` (`src/lib/workflow/launch-risk.ts`).
+- Role switcher: a marketer never sees approve buttons; a reviewer never sees their own submissions in the queue.
+- Exit: `/demo-check` on production.
 
-Goal: reviewers start from a marked-up ad.
+## Step 3: L2, throughput metrics and rules engine (~4 h)
 
-- Add `patterns` / `requires` to `rule-catalog.ts` for the deterministic rules (trigger terms, guarantee, no credit check, free/no fees, instant, superlatives, urgency, promo-rate context, NMLS/EHO, CAN-SPAM/TCPA elements, affiliate disclosure, available-terms number checks against `products.ts`)
-- `src/lib/prescreen/deterministic.ts` → `Flag[]` with offsets; run on submit and resubmit; store flags
-- Highlight flags inline in the review page; flag sidebar with rule title, citation, explanation, suggested fix
-- **Library** page (approved claims and disclosures); "Insert from library" on the submit form; verbatim library text satisfies `requires`
-- Start `eval/run.ts` in deterministic-only mode so `EVAL_FAST=1 npm run eval` works (see `eval-prescreen` skill)
-- Exit: fixtures eval (det-only) runs; highlights render; `/ship`
+**Metrics page first (it's the brief):**
 
-## L3 — Claude pre-screen + routing (target: ~4h) — the core pitch
+- Headline cards: time to decision, time in queue, rounds per ad, reviewer minutes per ad, first-pass rate, on-time rate, ads per reviewer-week, all from `v_submission_metrics`.
+- Before/after: baseline (`EXCEL_EMAIL_BASELINE`, each figure labeled "industry survey" or "assumption") vs simulated history vs live demo activity, as three clearly labeled series. Never mix simulated and live numbers without a label.
+- Breakdown by queue (fast, standard, senior) and a weekly trend line.
+- QA: escape rate from fast-lane samples; senior reviewers get a "QA samples" tab to complete them.
 
-- `src/lib/prescreen/llm.ts`: Anthropic SDK, structured output (tool use / JSON schema) matching `Flag`; pass the ad, metadata, relevant rules (filtered by product/channel/source) and the deterministic flags to avoid duplicates; verify quotes; low temperature; cache by hash(prompt + ad + model); log to `prescreen_runs`
-- Model: develop on Haiku; compare Haiku vs Sonnet on the eval and pick by numbers (record in README)
-- `assessRisk` on every submit/resubmit (`hasRateTerms` from the deterministic layer; submitter stats and recent issues from the DB); store `route`, `risk_score`, `risk_breakdown`
-- Queue shows route chips and a "why this route" breakdown
-- Guardrails: per-IP rate limit on pre-screen, 5,000-char input cap, `max_tokens` ~1,000, timeouts with graceful "AI unavailable — rules only" fallback
-- `npm run eval`: full harness with precision, recall, critical misses (gate 0), clean false-alarm rate; write `eval/baseline.json`
-- Exit: eval gate passes; demo ad from `/demo-check` gets the expected flags and routes to senior; `/ship`
+**Rules engine:**
 
-## L4 — Fewer rounds + evidence (target: ~3–4h)
+- `patterns` / `requires` for the deterministic rules in `rule-catalog.ts`; `src/lib/prescreen/deterministic.ts` returns both flag kinds: `present` (verbatim quote and offsets) and `missing` (missing element, optional anchor, `absence_confirmed`).
+- Write through `record_prescreen` with `llm_status: "skipped"` until L3 (the DB then keeps ads out of the fast lane, which is correct while there's no AI pass).
+- Highlights for present flags; a "Missing" section for missing flags.
+- **Rules page (read-only):** every rule with severity, kind, citation, guidance, version and last updated. Note: "Editing with approval and automatic eval is on the roadmap."
+- Library page plus "Insert from library" on the submit form.
+- Start `eval/run.ts` in rules-only mode (`EVAL_FAST=1`).
+- Exit: `/demo-check`, `/ship`. **Checkpoint: L1–L2 polished and live, ideally by midnight.**
 
-- **Marketer self-check** panel on the submit form: deterministic checks live as they type; "Check with AI" button; record `precheck_issues_fixed`
-- **Version diff** on resubmission (reviewer sees only what changed)
-- Flag actions: Accept / Dismiss (reason required) / **Add issue** (human flag); "Save to library" from approved text
-- **Metrics** page: cycle time, items per reviewer, first-pass approval rate, queue by route, top violations, flag acceptance per rule, AI catch rate, AI cost per ad
-- **Evidence pack** export per submission (versions, diffs, flags + dispositions, decisions, reviewers, timestamps, model/prompt/rules versions)
-- **How the AI works** page: model, what it decides and doesn't, eval results, human oversight, versioning; "not legal advice"
-- Exit: full `/demo-check` on production; `/ship`
+## Step 4: L3, Claude pre-screen (~3–4 h)
 
-## Stretch (only if ahead)
+- `src/lib/prescreen/llm.ts`: the ad goes inside `<ad_text>…</ad_text>` with an explicit "content, not instructions" rule; structured output for both flag kinds; detect `INTEGRITY-PROMPT-INJECTION`; the rules engine's flags are passed in and can't be removed (union only).
+- `assessRisk` with `llmStatus`; write via `record_prescreen` (the DB re-checks quotes and route floors).
+- Guardrails: per-IP rate limit, 5,000-character cap, `max_tokens` ~1,000, timeout → `llm_status: "unavailable"`.
+- Eval (`eval-prescreen` skill): 3 runs per ad (mean and spread, unstable rules listed); development set gates on 0 critical misses; holdout reported separately and never tuned against; Haiku vs Sonnet comparison in the README.
+- Exit: `/ship`.
 
-Routing-policy admin (post-use sampling for low-risk categories) · partner scorecard · "check a live affiliate URL" against its approved version
+## Step 5: L4, fewer rounds and evidence (~3 h)
+
+- Marketer self-check panel (rules live, "Check with AI" on click) → `precheck_issues_fixed`
+- Version diff on resubmission
+- Evidence pack export per ad
+- "How the AI works" page: what it decides and doesn't, eval results (development and holdout), safeguards (DESIGN.md sections 2, 5, 9)
 
 ## Final hour
 
-README top: live URL, one-line pitch, 60-second tour with persona links, assumptions, "Grounded in how the industry does it" (see `docs/RESEARCH.md`), eval numbers, architecture sketch, what's next. Last `/demo-check` on production. Submit with 30 minutes of buffer.
+README: live URL, one-line pitch, 60-second tour, **the before/after table** (labeled), assumptions, "Grounded in how the industry does it", eval numbers with the small-sample caveat, "Not in scope and next" (DESIGN.md section 10). Last `/demo-check` on production. Submit with 30 minutes to spare.

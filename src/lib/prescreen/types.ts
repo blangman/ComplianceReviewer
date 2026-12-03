@@ -22,11 +22,20 @@ export type Severity = (typeof SEVERITIES)[number];
 export type Layer = "det" | "llm" | "human";
 export type Route = "fast_lane" | "standard" | "senior";
 export type FlagDisposition = "open" | "accepted" | "dismissed";
+/** present: the problem is words in the ad (verbatim quote required).
+ *  missing: a required element is absent (nothing to quote; optional anchor quote). */
+export type FlagKind = "present" | "missing";
+/** How a rule's violations show up: words present, an element missing, or a trigger
+ *  present whose required disclosure is missing (anchored on the trigger text). */
+export type RuleFlagKind = "present" | "missing" | "anchored_missing";
+export type FlagVerification = "verbatim" | "absence_confirmed" | "unverified";
+export type LlmStatus = "ok" | "unavailable" | "skipped";
 
 export interface Rule {
   id: string; // e.g. "REGZ-CE-TRIGGER" — stable forever
   title: string;
   severity: Severity;
+  flagKind: RuleFlagKind;
   products: Product[] | "all";
   channels: Channel[] | "all";
   sources: Source[] | "all";
@@ -38,10 +47,16 @@ export interface Rule {
   enabled: boolean;
 }
 
-export interface Flag {
+export type Flag = FlagBase &
+  (
+    | { kind: "present"; quote: string } // verbatim span; dropped if not found in the ad
+    | { kind: "missing"; missingElement: string; quote?: string } // quote = optional anchor (e.g. the trigger term)
+  );
+
+interface FlagBase {
   ruleId: string;
   severity: Severity;
-  quote: string; // verbatim span from the ad; verified server-side
+  verification?: FlagVerification; // present → verbatim; missing → absence_confirmed if a detector re-checked it
   start?: number;
   end?: number;
   explanation: string;
@@ -69,6 +84,7 @@ export interface RiskAssessment {
   route: Route;
   breakdown: RiskFactor[];
   forcedSenior: boolean; // true when any high-severity flag forced the senior queue
+  llmFloor: boolean; // true when the fast lane was blocked because the AI layer didn't run
 }
 
 export interface PrescreenResult {

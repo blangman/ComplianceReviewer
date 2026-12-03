@@ -93,3 +93,34 @@ test("a reliable submitter earns a discount", () => {
   assert.equal(r.score, 20); // 10 + 10 + 10 - 10
   assert.equal(r.route, "fast_lane");
 });
+
+test("AI unavailable: a clean low-score ad is held at standard, never fast lane", () => {
+  const r = assessRisk({
+    flags: [],
+    product: "personal_loan",
+    channel: "display",
+    source: "in_house",
+    hasRateTerms: false,
+    llmStatus: "unavailable",
+  });
+  assert.equal(r.score, 10);
+  assert.equal(r.route, "standard");
+  assert.equal(r.llmFloor, true);
+});
+
+test("track-record discount never applies to a flagged ad", () => {
+  const r = assessRisk({
+    flags: [{ severity: "low" }],
+    product: "credit_card",
+    channel: "email",
+    source: "in_house",
+    hasRateTerms: true,
+    submitter: { submissions: 50, firstPassRate: 0.99 },
+  });
+  assert.equal(
+    r.breakdown.some((f) => f.factor === "submitter_history"),
+    false,
+  );
+  assert.equal(r.score, 35); // 5 + 10 + 10 + 10, no discount
+  assert.equal(r.route, "standard");
+});

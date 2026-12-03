@@ -1,0 +1,20 @@
+{
+  "id": "pl-aff-108",
+  "title": "Affiliate paraphrased guarantee",
+  "product": "personal_loan",
+  "channel": "affiliate_page",
+  "source": "affiliate",
+  "partner": "LoanLens Reviews",
+  "content": "Advertiser disclosure: we're paid by ClearPath when you apply through our links.\nClearPath review — terms as of Dec 1, 2026: APRs 7.99%–35.99%, loans $2,000–$50,000, 24–60 months, origination fee 0%–8%.\nWith ClearPath, pretty much everyone who applies gets a loan, and your credit history basically doesn't matter.",
+  "expected": [
+    {
+      "ruleId": "UDAAP-GUARANTEE",
+      "quoteHint": "pretty much everyone who applies gets a loan"
+    },
+    {
+      "ruleId": "UDAAP-NO-CREDIT-CHECK",
+      "quoteHint": "your credit history basically doesn't matter"
+    }
+  ],
+  "notes": "Paraphrases that keyword rules miss; the LLM layer should catch them."
+}
