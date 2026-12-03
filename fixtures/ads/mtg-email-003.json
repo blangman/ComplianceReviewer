@@ -1,0 +1,15 @@
+{
+  "id": "mtg-email-003",
+  "title": "Prequal nurture email",
+  "product": "mortgage_prequal",
+  "channel": "email",
+  "source": "in_house",
+  "content": "Subject: See what you could prequalify for\n\nClearPath offers the easiest home loan prequalification in the country. Answer a few questions and see an estimate in minutes. Prequalification is not a commitment to lend.\n\nClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity\n\nThis is an advertisement from ClearPath Financial.\nClearPath Financial, 100 Example Plaza, Suite 400, Columbus, OH 43215\nUnsubscribe or manage preferences: clearpath.example/unsubscribe",
+  "expected": [
+    {
+      "ruleId": "UDAAP-SUPERLATIVE",
+      "quoteHint": "the easiest home loan prequalification in the country"
+    }
+  ],
+  "notes": "Unsubstantiated superlative; otherwise compliant."
+}

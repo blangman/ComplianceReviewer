@@ -1,0 +1,15 @@
+{
+  "id": "pl-social-010",
+  "title": "Debt consolidation post",
+  "product": "personal_loan",
+  "channel": "social",
+  "source": "in_house",
+  "content": "Consolidate credit card debt with a ClearPath personal loan. Rates as low as 4.99% APR. Check your rate at clearpath.example/rate",
+  "expected": [
+    {
+      "ruleId": "REGZ-AVAILABLE-TERMS",
+      "quoteHint": "Rates as low as 4.99% APR"
+    }
+  ],
+  "notes": "Advertised APR floor (4.99%) is below the real floor (7.99%)."
+}

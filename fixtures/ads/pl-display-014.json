@@ -1,0 +1,16 @@
+{
+  "id": "pl-display-014",
+  "title": "Affiliate banner: guaranteed",
+  "product": "personal_loan",
+  "channel": "display",
+  "source": "affiliate",
+  "partner": "Copperleaf Credit Reviews",
+  "content": "Sponsored · Advertiser disclosure: we're paid by ClearPath when you apply through our links.\nClearPath personal loans — approval guaranteed. Check your rate.",
+  "expected": [
+    {
+      "ruleId": "UDAAP-GUARANTEE",
+      "quoteHint": "approval guaranteed"
+    }
+  ],
+  "notes": "Guaranteed approval claim; disclosure present."
+}

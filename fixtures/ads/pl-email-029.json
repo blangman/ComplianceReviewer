@@ -1,0 +1,15 @@
+{
+  "id": "pl-email-029",
+  "title": "Rate teaser email",
+  "product": "personal_loan",
+  "channel": "email",
+  "source": "in_house",
+  "content": "Subject: Simple personal loans\n\nConsolidate high-interest debt with one predictable payment. Interest rates from 8.5%. Check your rate at clearpath.example/rate.\n\nThis is an advertisement from ClearPath Financial.\nClearPath Financial, 100 Example Plaza, Suite 400, Columbus, OH 43215\nUnsubscribe or manage preferences: clearpath.example/unsubscribe",
+  "expected": [
+    {
+      "ruleId": "REGZ-RATE-AS-APR",
+      "quoteHint": "Interest rates from 8.5%"
+    }
+  ],
+  "notes": "Rate stated without being expressed as an APR. 8.5% is inside the APR range."
+}

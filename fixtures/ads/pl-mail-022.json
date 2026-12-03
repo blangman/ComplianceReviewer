@@ -1,0 +1,15 @@
+{
+  "id": "pl-mail-022",
+  "title": "Selected-for-you letter",
+  "product": "personal_loan",
+  "channel": "direct_mail",
+  "source": "in_house",
+  "content": "Congratulations — you've been selected for a ClearPath personal loan of up to $25,000. Check your rate at clearpath.example/rate with your code PL-7741.",
+  "expected": [
+    {
+      "ruleId": "FCRA-PRESCREEN",
+      "quoteHint": "you've been selected"
+    }
+  ],
+  "notes": "Prescreened offer language without the FCRA opt-out notice. Loan amount alone is not a trigger term."
+}

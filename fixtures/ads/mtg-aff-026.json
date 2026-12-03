@@ -1,0 +1,16 @@
+{
+  "id": "mtg-aff-026",
+  "title": "Affiliate mortgage roundup",
+  "product": "mortgage_prequal",
+  "channel": "affiliate_page",
+  "source": "affiliate",
+  "partner": "Larkspur Lending Guide",
+  "content": "Advertiser disclosure: we're paid by ClearPath when you apply through our links.\nClearPath can pre-approve you for a mortgage online. ClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity",
+  "expected": [
+    {
+      "ruleId": "MTG-PREQUAL-WORDING",
+      "quoteHint": "pre-approve you for a mortgage"
+    }
+  ],
+  "notes": "ClearPath offers prequalification only."
+}

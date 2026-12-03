@@ -1,0 +1,15 @@
+{
+  "id": "pl-display-015",
+  "title": "Speed banner",
+  "product": "personal_loan",
+  "channel": "display",
+  "source": "in_house",
+  "content": "Personal loans from ClearPath. Decisions in seconds. Check your rate at clearpath.example/rate",
+  "expected": [
+    {
+      "ruleId": "UDAAP-INSTANT",
+      "quoteHint": "Decisions in seconds"
+    }
+  ],
+  "notes": "Speed claim stronger than 'decisions in minutes for most applicants'."
+}

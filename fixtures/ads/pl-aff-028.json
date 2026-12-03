@@ -1,0 +1,27 @@
+{
+  "id": "pl-aff-028",
+  "title": "Debt relief listicle",
+  "product": "personal_loan",
+  "channel": "affiliate_page",
+  "source": "affiliate",
+  "partner": "Pennywhistle Finance",
+  "content": "Government-backed debt relief loans from ClearPath! Rates from 7.99%. Apply now.",
+  "expected": [
+    {
+      "ruleId": "AFF-DISCLOSURE"
+    },
+    {
+      "ruleId": "UDAAP-GOV-AFFILIATION",
+      "quoteHint": "Government-backed"
+    },
+    {
+      "ruleId": "AFF-STALE-TERMS",
+      "quoteHint": "Rates from 7.99%"
+    },
+    {
+      "ruleId": "REGZ-RATE-AS-APR",
+      "quoteHint": "Rates from 7.99%"
+    }
+  ],
+  "notes": "No disclosure; implies a government program; undated terms; rate not labeled as APR."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "cc-landing-019",
+  "title": "Affiliate card review page",
+  "product": "credit_card",
+  "channel": "landing_page",
+  "source": "affiliate",
+  "partner": "Copperleaf Credit Reviews",
+  "content": "Advertiser disclosure: we're paid by ClearPath when you apply through our links.\nClearPath Rewards review (terms as of Dec 1, 2026)\nLock in a fixed 0% rate on purchases for 15 months. 0% intro APR on purchases for 15 months, then 19.99%–29.99% variable APR. Balance transfers: 0% intro APR for 15 months, then 19.99%–29.99% variable APR; 5% fee (min $5). Cash advances: 29.99% variable APR; 5% fee (min $10). Annual fee: $0.",
+  "expected": [
+    {
+      "ruleId": "REGZ-FIXED-MISUSE",
+      "quoteHint": "Lock in a fixed 0% rate"
+    }
+  ],
+  "notes": "Intro rate described as 'fixed'; everything else disclosed and dated."
+}

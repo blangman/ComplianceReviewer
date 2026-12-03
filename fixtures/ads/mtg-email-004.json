@@ -1,0 +1,25 @@
+{
+  "id": "mtg-email-004",
+  "title": "Rate-drop blast",
+  "product": "mortgage_prequal",
+  "channel": "email",
+  "source": "in_house",
+  "content": "Subject: You're pre-approved for a home loan!\n\nRates are at historic lows — lock in before they're gone! Click to claim your pre-approval with ClearPath Home Lending (NMLS #1234567).",
+  "expected": [
+    {
+      "ruleId": "EMAIL-CANSPAM"
+    },
+    {
+      "ruleId": "MTG-PREQUAL-WORDING",
+      "quoteHint": "You're pre-approved for a home loan"
+    },
+    {
+      "ruleId": "MTG-EHO"
+    },
+    {
+      "ruleId": "UDAAP-URGENCY",
+      "quoteHint": "lock in before they're gone"
+    }
+  ],
+  "notes": "No postal address or unsubscribe; prequalification called pre-approval; Equal Housing statement missing; vague urgency."
+}

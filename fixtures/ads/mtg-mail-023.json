@@ -1,0 +1,15 @@
+{
+  "id": "mtg-mail-023",
+  "title": "Testimonial postcard",
+  "product": "mortgage_prequal",
+  "channel": "direct_mail",
+  "source": "in_house",
+  "content": "\"ClearPath got us prequalified for our dream home at a 5.1% rate!\" — The Alvarez family\nSee what you could prequalify for at clearpath.example/home.\nClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity",
+  "expected": [
+    {
+      "ruleId": "UDAAP-TESTIMONIAL",
+      "quoteHint": "at a 5.1% rate"
+    }
+  ],
+  "notes": "Testimonial with a specific rate claim and no typical-results context."
+}

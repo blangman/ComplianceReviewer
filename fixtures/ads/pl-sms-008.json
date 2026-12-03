@@ -1,0 +1,26 @@
+{
+  "id": "pl-sms-008",
+  "title": "Fast cash text",
+  "product": "personal_loan",
+  "channel": "sms",
+  "source": "in_house",
+  "content": "Need cash today? ClearPath approves everyone - no credit check! Text YES to start your loan.",
+  "expected": [
+    {
+      "ruleId": "UDAAP-GUARANTEE",
+      "quoteHint": "ClearPath approves everyone"
+    },
+    {
+      "ruleId": "UDAAP-NO-CREDIT-CHECK",
+      "quoteHint": "no credit check"
+    },
+    {
+      "ruleId": "UDAAP-INSTANT",
+      "quoteHint": "Need cash today?"
+    },
+    {
+      "ruleId": "SMS-TCPA"
+    }
+  ],
+  "notes": "Universal approval, false no-credit-check, same-day implication, no opt-out."
+}

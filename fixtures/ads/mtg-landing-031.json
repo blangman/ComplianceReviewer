@@ -1,0 +1,15 @@
+{
+  "id": "mtg-landing-031",
+  "title": "Mortgage counselor page",
+  "product": "mortgage_prequal",
+  "channel": "landing_page",
+  "source": "in_house",
+  "content": "Talk to a ClearPath mortgage counselor today and get prequalified in minutes. Prequalification is not a commitment to lend.\nClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity",
+  "expected": [
+    {
+      "ruleId": "REGZ-DWELLING-MISLEADING",
+      "quoteHint": "mortgage counselor"
+    }
+  ],
+  "notes": "Calling a loan originator a 'counselor' is a listed misleading term for dwelling-secured ads."
+}

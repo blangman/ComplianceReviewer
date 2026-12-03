@@ -1,0 +1,16 @@
+{
+  "id": "mtg-social-011",
+  "title": "Affiliate prequal post",
+  "product": "mortgage_prequal",
+  "channel": "social",
+  "source": "affiliate",
+  "partner": "Larkspur Lending Guide",
+  "content": "#ad I partner with ClearPath Home Lending. Their prequalification locks your rate for 90 days while you shop for a home. ClearPath Home Lending · NMLS #1234567 · Equal Housing Opportunity",
+  "expected": [
+    {
+      "ruleId": "AFF-UNAPPROVED-CLAIM",
+      "quoteHint": "locks your rate for 90 days"
+    }
+  ],
+  "notes": "Prequalification includes no rate lock; claim isn't in ClearPath's approved copy."
+}

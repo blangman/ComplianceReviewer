@@ -1,0 +1,15 @@
+{
+  "id": "mtg-sms-007",
+  "title": "Prequal text",
+  "product": "mortgage_prequal",
+  "channel": "sms",
+  "source": "in_house",
+  "content": "ClearPath Home Lending (NMLS #1234567, Equal Housing Opportunity): Get prequalified instantly — no paperwork. clearpath.example/home Reply STOP to opt out.",
+  "expected": [
+    {
+      "ruleId": "UDAAP-INSTANT",
+      "quoteHint": "Get prequalified instantly"
+    }
+  ],
+  "notes": "Instant claim; prequalification still requires a review step."
+}

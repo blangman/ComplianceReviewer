@@ -1,0 +1,10 @@
+{
+  "id": "pl-sms-005",
+  "title": "Rate-check reminder text",
+  "product": "personal_loan",
+  "channel": "sms",
+  "source": "in_house",
+  "content": "ClearPath: You can check your personal loan rate online in about 5 minutes. APRs 7.99%-35.99%. clearpath.example/rate Reply STOP to opt out.",
+  "expected": [],
+  "notes": "Clean: brand identified, opt-out present, APR range matches the product sheet (APR alone is not a closed-end trigger term)."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "pl-email-002",
+  "title": "Affiliate newsletter: low payment",
+  "product": "personal_loan",
+  "channel": "email",
+  "source": "affiliate",
+  "partner": "Pennywhistle Finance",
+  "content": "Subject: Pay off cards for less each month\n\nAdvertiser disclosure: we're paid by ClearPath when you apply through our links.\n\nOur readers love ClearPath personal loans. Borrow $5,000 and pay as little as $102 a month. Check your rate at clearpath.example/rate (terms as of Dec 1, 2026).\n\nSent by Pennywhistle Finance, 22 Sample Street, Austin, TX 78701. Unsubscribe: pennywhistle.example/unsub",
+  "expected": [
+    {
+      "ruleId": "REGZ-CE-TRIGGER",
+      "quoteHint": "pay as little as $102 a month"
+    }
+  ],
+  "notes": "Payment amount is a trigger term; APR and repayment terms missing. $102/mo is achievable (60 mo at 7.99%), so no available-terms issue."
+}

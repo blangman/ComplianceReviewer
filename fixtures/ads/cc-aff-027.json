@@ -1,0 +1,16 @@
+{
+  "id": "cc-aff-027",
+  "title": "Affiliate card page",
+  "product": "credit_card",
+  "channel": "affiliate_page",
+  "source": "affiliate",
+  "partner": "Copperleaf Credit Reviews",
+  "content": "Advertiser disclosure: we're paid by ClearPath when you apply through our links.\nApply directly with us — the ClearPath card team — and start earning 1.5% cash back. Terms as of Dec 1, 2026: 0% intro APR on purchases for 15 months, then 19.99%–29.99% variable APR. Balance transfers: 0% intro APR for 15 months, then 19.99%–29.99% variable APR; 5% fee (min $5). Cash advances: 29.99% variable APR; 5% fee (min $10). Annual fee: $0.",
+  "expected": [
+    {
+      "ruleId": "AFF-BRAND",
+      "quoteHint": "the ClearPath card team"
+    }
+  ],
+  "notes": "Affiliate presents itself as ClearPath."
+}

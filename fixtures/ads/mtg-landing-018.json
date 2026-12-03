@@ -1,0 +1,14 @@
+{
+  "id": "mtg-landing-018",
+  "title": "Prequal landing page",
+  "product": "mortgage_prequal",
+  "channel": "landing_page",
+  "source": "in_house",
+  "content": "Know your budget before you house-hunt.\nGet prequalified with ClearPath Home Lending in a few minutes. Prequalification uses a soft inquiry and is not a commitment to lend.\nEqual Housing Opportunity.",
+  "expected": [
+    {
+      "ruleId": "MTG-NMLS"
+    }
+  ],
+  "notes": "Company NMLS ID missing."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "pl-display-032",
+  "title": "Soft-pull banner",
+  "product": "personal_loan",
+  "channel": "display",
+  "source": "in_house",
+  "content": "ClearPath personal loans. Won't affect your credit score! Apply today at clearpath.example/rate",
+  "expected": [
+    {
+      "ruleId": "UDAAP-CREDIT-IMPACT",
+      "quoteHint": "Won't affect your credit score"
+    }
+  ],
+  "notes": "Unqualified: only checking a rate is a soft pull; accepting an offer triggers a hard inquiry."
+}

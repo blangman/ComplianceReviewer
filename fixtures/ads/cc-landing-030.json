@@ -1,0 +1,19 @@
+{
+  "id": "cc-landing-030",
+  "title": "No-interest promo page",
+  "product": "credit_card",
+  "channel": "landing_page",
+  "source": "in_house",
+  "content": "Holiday shopping? Pay no interest on purchases for 12 months with the ClearPath Rewards card. Apply at clearpath.example/card",
+  "expected": [
+    {
+      "ruleId": "REGZ-DEFERRED-INTEREST",
+      "quoteHint": "Pay no interest on purchases for 12 months"
+    },
+    {
+      "ruleId": "REGZ-AVAILABLE-TERMS",
+      "quoteHint": "for 12 months"
+    }
+  ],
+  "notes": "Deferred-interest phrasing without 'if paid in full'; ClearPath offers no deferred-interest promotion (its intro offer is 0% APR for 15 months)."
+}

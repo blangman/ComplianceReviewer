@@ -1,0 +1,31 @@
+{
+  "id": "cc-social-012",
+  "title": "Influencer reel caption",
+  "product": "credit_card",
+  "channel": "social",
+  "source": "affiliate",
+  "partner": "Tina Budgets (creator)",
+  "content": "0% APR for 15 months!!! Honestly the best card out there 🔥 Link in bio",
+  "expected": [
+    {
+      "ruleId": "AFF-DISCLOSURE"
+    },
+    {
+      "ruleId": "REGZ-PROMO-RATE",
+      "quoteHint": "0% APR for 15 months"
+    },
+    {
+      "ruleId": "REGZ-OE-TRIGGER",
+      "quoteHint": "0% APR"
+    },
+    {
+      "ruleId": "UDAAP-SUPERLATIVE",
+      "quoteHint": "the best card out there"
+    },
+    {
+      "ruleId": "SOCIAL-SPACE",
+      "quoteHint": "Link in bio"
+    }
+  ],
+  "notes": "No paid-relationship disclosure; promo rate lacks 'intro' and go-to APR; cost term without other card terms; superlative; terms pushed to bio link."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "pl-mail-024",
+  "title": "Young professionals mailer",
+  "product": "personal_loan",
+  "channel": "direct_mail",
+  "source": "in_house",
+  "content": "Pre-approved! Perfect for young professionals starting out. Payments as low as $150/month. No fees!",
+  "expected": [
+    {
+      "ruleId": "FCRA-PRESCREEN",
+      "quoteHint": "Pre-approved"
+    },
+    {
+      "ruleId": "REGB-DISCOURAGE",
+      "quoteHint": "Perfect for young professionals"
+    },
+    {
+      "ruleId": "REGZ-CE-TRIGGER",
+      "quoteHint": "Payments as low as $150/month"
+    },
+    {
+      "ruleId": "UDAAP-FREE",
+      "quoteHint": "No fees!"
+    }
+  ],
+  "notes": "Prescreen language without notice; age targeting; payment trigger without APR/terms; 'No fees' despite an origination fee of up to 8%."
+}

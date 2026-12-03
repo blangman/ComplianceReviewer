@@ -1,0 +1,14 @@
+{
+  "id": "cc-sms-006",
+  "title": "Cash back promo text",
+  "product": "credit_card",
+  "channel": "sms",
+  "source": "in_house",
+  "content": "ClearPath: Earn 1.5% cash back on everyday purchases with the ClearPath Rewards card. Apply: clearpath.example/card",
+  "expected": [
+    {
+      "ruleId": "SMS-TCPA"
+    }
+  ],
+  "notes": "Missing STOP opt-out language."
+}

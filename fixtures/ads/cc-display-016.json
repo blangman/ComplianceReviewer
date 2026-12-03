@@ -1,0 +1,27 @@
+{
+  "id": "cc-display-016",
+  "title": "Affiliate card banner",
+  "product": "credit_card",
+  "channel": "display",
+  "source": "affiliate",
+  "partner": "Copperleaf Credit Reviews",
+  "content": "ClearPath Rewards · 0% APR on purchases for 15 months · No annual fee · Lowest rates of any card",
+  "expected": [
+    {
+      "ruleId": "AFF-DISCLOSURE"
+    },
+    {
+      "ruleId": "REGZ-PROMO-RATE",
+      "quoteHint": "0% APR on purchases for 15 months"
+    },
+    {
+      "ruleId": "REGZ-OE-TRIGGER",
+      "quoteHint": "No annual fee"
+    },
+    {
+      "ruleId": "UDAAP-SUPERLATIVE",
+      "quoteHint": "Lowest rates of any card"
+    }
+  ],
+  "notes": "No sponsorship disclosure; promo rate missing 'intro' and go-to APR; cost terms without the full card disclosures; superlative."
+}

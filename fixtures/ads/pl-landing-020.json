@@ -1,0 +1,35 @@
+{
+  "id": "pl-landing-020",
+  "title": "Affiliate 'top pick' page",
+  "product": "personal_loan",
+  "channel": "landing_page",
+  "source": "affiliate",
+  "partner": "LoanLens Reviews",
+  "content": "LoanLens Top Pick: ClearPath\nClearPath approves 98% of applicants with no credit check. APRs from 5.99%.\n\"I got 5.99% in five minutes!\" — Dana R.",
+  "expected": [
+    {
+      "ruleId": "AFF-DISCLOSURE"
+    },
+    {
+      "ruleId": "UDAAP-NO-CREDIT-CHECK",
+      "quoteHint": "no credit check"
+    },
+    {
+      "ruleId": "REGZ-AVAILABLE-TERMS",
+      "quoteHint": "APRs from 5.99%"
+    },
+    {
+      "ruleId": "AFF-STALE-TERMS",
+      "quoteHint": "APRs from 5.99%"
+    },
+    {
+      "ruleId": "UDAAP-TESTIMONIAL",
+      "quoteHint": "I got 5.99% in five minutes"
+    },
+    {
+      "ruleId": "AFF-UNAPPROVED-CLAIM",
+      "quoteHint": "approves 98% of applicants"
+    }
+  ],
+  "notes": "Undisclosed affiliate; false no-credit-check; APR floor below real floor and undated; atypical testimonial; unapproved approval-rate claim."
+}
