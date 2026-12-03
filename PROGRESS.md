@@ -7,14 +7,22 @@
 - Domain code: `types.ts`, `rule-catalog.ts` (29 rules), `products.ts`, `routing.ts` + 6 passing tests
 - Database: migration (12 tables, enums, append-only audit trigger, approval codes, RLS on) + seed (5 personas, 6 partners, 29 rules, 8 library items), verified on Postgres 16
 - Fixtures: 32 labeled ads; complete pairwise coverage; every rule covered (`fixtures/COVERAGE.md`)
+- L0 (2026-12-03): shadcn/ui (base-nova) installed; Supabase project created; migration + seed applied with `npm run db:setup`; `npm run db:check` passes
+- L1 workflow core (2026-12-03), verified locally end to end in Chromium (submit → request changes → resubmit → approve, CP code issued, activity log complete):
+  - `src/lib/db/` server-only client + `submissions.ts` (every write also writes an audit event)
+  - Persona switcher (cookie), home persona picker
+  - Submit (zod, affiliate needs partner, 5,000-char cap, live due-date preview), queue with filters + due badges, My submissions
+  - Review page: take review, four decisions (comment required except plain approve; no default choice), comments, earlier versions, decisions, activity log; approval codes
+  - Server-side guards: no self-review, senior-routed ads need a senior reviewer, stale-version and double-decision protection
+  - `npm run seed:queue` loads 12 fixtures across every status; `src/lib/dates.ts` + tests
 
 ## In progress
 
-- L0 local setup (shadcn init runs in `scripts/claude-setup.sh`)
+- Deploy L1 to Vercel (env vars + `vercel deploy --prod`)
 
 ## Next
 
-- L1 workflow core (see PLAN.md)
+- L2 rules engine + library (see PLAN.md)
 
 ## Decisions
 
@@ -23,3 +31,5 @@
 - Risk-factor routing modeled on FINRA Regulatory Notice 26-14 factors, adapted for a consumer lender
 - Demo personas instead of auth; all DB access server-side with the service role; RLS on with no policies
 - Two-layer pre-screen: deterministic rules first, Claude second; quotes verified server-side
+- Writes go through supabase-js without a DB transaction; ordering keeps partial failures harmless (orphan submission is deleted if its version insert fails). Move to RPC functions if this matters
+- `npm test` glob is quoted so Node expands it (the shell was skipping nested test files)

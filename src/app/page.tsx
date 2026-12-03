@@ -1,49 +1,64 @@
-// Placeholder landing page for the first deploy. Replaced in L1 by the role switcher + queue.
+import { switchPersona } from "@/app/actions";
+import { PERSONAS, ROLE_LABEL } from "@/lib/personas";
+
 const steps = [
-  {
-    title: "Submit",
-    body: "Marketers and affiliates submit ads with product, channel and launch date. Incomplete submissions can't get in.",
-  },
-  {
-    title: "Pre-screen",
-    body: "Deterministic rules, then Claude, flag likely issues with the exact quote, the rule, its citation and a suggested fix.",
-  },
-  {
-    title: "Route",
-    body: "A risk score built from the flags, product, channel and source sends each ad to the fast lane, standard or senior queue.",
-  },
-  {
-    title: "Decide",
-    body: "Reviewers accept or dismiss each flag and approve, request changes or reject. Every step lands in the activity log.",
-  },
+  [
+    "Submit",
+    "Structured intake: product, channel, source, partner and launch date. Incomplete ads can't get in.",
+  ],
+  [
+    "Pre-screen",
+    "Rules, then Claude, flag likely issues with the exact quote, the rule, its citation and a fix.",
+  ],
+  ["Route", "A risk score sends each ad to the fast lane, standard or senior queue."],
+  ["Decide", "Reviewers approve, request changes or reject. Every step lands in the activity log."],
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-12 px-6 py-20">
-      <header className="flex flex-col gap-4">
-        <p className="font-mono text-sm tracking-wide text-zinc-500 uppercase">
-          ClearPath Financial
+    <div className="flex flex-col gap-12 py-6">
+      <header className="flex max-w-2xl flex-col gap-3">
+        <p className="text-muted-foreground font-mono text-xs tracking-wide uppercase">
+          ClearPath Financial · Marketing compliance
         </p>
         <h1 className="text-4xl font-semibold tracking-tight">ClearPath Review</h1>
-        <p className="max-w-2xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-          Marketing compliance review that replaces spreadsheets and email threads: structured
-          intake, an AI pre-screen that points at the exact words, risk-based routing, and a full
-          audit trail. The AI flags; reviewers decide.
+        <p className="text-muted-foreground text-lg leading-8">
+          Replaces the spreadsheet and the email threads: structured intake, an AI pre-screen that
+          points at the exact words, risk-based routing, and a full audit trail.{" "}
+          <span className="text-foreground">The AI flags; reviewers decide.</span>
         </p>
       </header>
-      <ol className="grid gap-4 sm:grid-cols-2">
-        {steps.map((s, i) => (
-          <li key={s.title} className="rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-            <p className="font-mono text-xs text-zinc-500">0{i + 1}</p>
-            <h2 className="mt-1 text-lg font-medium">{s.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{s.body}</p>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">Pick a demo persona</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {PERSONAS.map((p) => (
+            <form key={p.id} action={switchPersona}>
+              <input type="hidden" name="personaId" value={p.id} />
+              <button
+                type="submit"
+                className="bg-background hover:border-foreground/30 flex h-full w-full flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors"
+              >
+                <span className="text-muted-foreground font-mono text-[11px] uppercase">
+                  {ROLE_LABEL[p.role]}
+                </span>
+                <span className="font-medium">{p.name}</span>
+                <span className="text-muted-foreground text-xs">{p.blurb}</span>
+              </button>
+            </form>
+          ))}
+        </div>
+      </section>
+
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([title, body], i) => (
+          <li key={title} className="bg-background rounded-xl border p-5">
+            <p className="text-muted-foreground font-mono text-xs">0{i + 1}</p>
+            <h3 className="mt-1 font-medium">{title}</h3>
+            <p className="text-muted-foreground mt-2 text-sm leading-6">{body}</p>
           </li>
         ))}
       </ol>
-      <p className="text-sm text-zinc-500">
-        Demo in progress. ClearPath Financial is fictional, and nothing here is legal advice.
-      </p>
-    </main>
+    </div>
   );
 }
