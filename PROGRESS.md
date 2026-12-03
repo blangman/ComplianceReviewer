@@ -23,11 +23,11 @@
   - Launch date required; due preview matches `compute_due_at` (5 PM ET, business day before launch)
   - Queue: Overdue / At risk / On track badges with due time, ordered by `compareQueueItems`; reviewers never see their own submissions; simulated rows excluded
 
-- Deployed (2026-12-03): https://clearpath-review-mu.vercel.app (Vercel project `clearpath-review`; production env vars set, no DB password). Read-only browser smoke test passes, no console errors
+- Deployed (2026-12-03): https://clearpath-review-mu.vercel.app (Vercel project `clearpath-review`, deploys on push to `main`; production env vars set, no DB password). Read-only browser smoke test passes, no console errors
 
 ## In progress
 
-- Connect the GitHub repo in Vercel for deploys on push (the CLI couldn't: the Vercel GitHub app lacks repo access); until then deploy with `vercel deploy --prod`
+- PLAN Step 3: metrics page first
 
 ## Next
 
