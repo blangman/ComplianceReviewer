@@ -1,6 +1,6 @@
 # ClearPath Review
 
-**Live demo:** _coming soon_ · **Take-home for:** marketing-compliance throughput at ClearPath Financial (fictional)
+**Live demo:** https://clearpath-review-mu.vercel.app · **Take-home for:** marketing-compliance throughput at ClearPath Financial (fictional)
 
 ClearPath's compliance team reviews marketing in Excel and email, and it's bottlenecking growth. ClearPath Review replaces that with structured intake, a two-layer AI pre-screen that points at the exact words and cites the rule, risk-based routing so senior reviewers spend time where the risk is, and a full audit trail. **The AI flags; reviewers decide.**
 
