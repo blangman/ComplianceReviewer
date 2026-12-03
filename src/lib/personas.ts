@@ -55,5 +55,6 @@ export function personaById(id: string | undefined): Persona | undefined {
   return PERSONAS.find((p) => p.id === id);
 }
 
-export const canReview = (role: AppRole) =>
-  role === "reviewer" || role === "senior_reviewer" || role === "admin";
+// Mirrors the database (assert_can_review, submit_ad): admins configure, they don't review.
+export const canReview = (role: AppRole) => role === "reviewer" || role === "senior_reviewer";
+export const canSubmit = (role: AppRole) => role === "marketer";

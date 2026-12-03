@@ -1,13 +1,13 @@
 // Seeds the review queue from fixtures/ads through the same data layer the app uses, so
 // every seeded submission has versions, decisions and audit events like a real one.
-// Usage: npm run seed:queue           (refuses if submissions already exist)
+// Due dates come from the database (compute_due_at). Usage: npm run seed:queue           (refuses if submissions already exist)
 //        npm run seed:queue -- --force (adds another batch anyway)
 // Run with the react-server condition so `server-only` imports resolve (see package.json).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, must } from "../src/lib/db/client";
 import * as subs from "../src/lib/db/submissions";
-import { addBusinessDays, computeDueAt } from "../src/lib/dates";
+import { addBusinessDays } from "../src/lib/dates";
 import type { DecisionKind } from "../src/lib/labels";
 import { PERSONAS } from "../src/lib/personas";
 import type { Fixture } from "../src/lib/prescreen/types";
@@ -16,8 +16,7 @@ const [maya, leo, jordan, priya] = PERSONAS;
 
 type Plan = {
   fixture: string;
-  launchInDays: number | null; // business days from today
-  overdue?: boolean;
+  launchInDays: number; // business days from today (0 = launches today, so review is overdue)
   then?:
     | { do: "assign"; to: string }
     | { do: "decide"; by: string; kind: DecisionKind; comment?: string }
@@ -35,7 +34,7 @@ const PL_EXAMPLE =
 
 const PLAN: Plan[] = [
   { fixture: "mtg-email-004", launchInDays: 3 },
-  { fixture: "pl-landing-020", launchInDays: null, overdue: true },
+  { fixture: "pl-landing-020", launchInDays: 0 },
   { fixture: "cc-email-001", launchInDays: 10 },
   { fixture: "pl-email-002", launchInDays: 6 },
   { fixture: "mtg-sms-007", launchInDays: 8 },
@@ -117,49 +116,27 @@ async function main() {
   };
 
   const now = new Date();
-  for (const [i, plan] of PLAN.entries()) {
+  for (const plan of PLAN) {
     const f = loadFixture(plan.fixture);
-    const launch =
-      plan.launchInDays === null
-        ? null
-        : addBusinessDays(now, plan.launchInDays).toISOString().slice(0, 10);
-    const dueAt = plan.overdue
-      ? new Date(now.getTime() - 5 * 3600 * 1000)
-      : computeDueAt(launch, now);
+    const launch = addBusinessDays(now, plan.launchInDays).toISOString().slice(0, 10);
     const submitter = f.source === "affiliate" ? leo : maya;
 
-    const id = await subs.createSubmission({
+    const id = await subs.submitAd({
       title: f.title ?? f.id,
       product: f.product,
       channel: f.channel,
       source: f.source,
       partnerId: partnerId(f.partner),
       launchDate: launch,
-      dueAt,
       content: f.content,
       submitterId: submitter.id,
-      createdAt: new Date(now.getTime() - (PLAN.length - i) * 3 * 3600 * 1000),
     });
 
     const t = plan.then;
-    const versionId = async () =>
-      (
-        must(
-          await db()
-            .from("versions")
-            .select("id")
-            .eq("submission_id", id)
-            .order("version_no", { ascending: false })
-            .limit(1)
-            .single(),
-        ) as { id: string }
-      ).id;
-
-    if (t?.do === "assign") await subs.assignToMe(id, t.to);
+    if (t?.do === "assign") await subs.startReview(id, t.to);
     if (t?.do === "decide") {
       await subs.decide({
         submissionId: id,
-        versionId: await versionId(),
         reviewerId: t.by,
         kind: t.kind,
         comment: t.comment ?? null,
@@ -168,7 +145,6 @@ async function main() {
     if (t?.do === "resubmit") {
       await subs.decide({
         submissionId: id,
-        versionId: await versionId(),
         reviewerId: t.by,
         kind: "request_changes",
         comment: t.comment,

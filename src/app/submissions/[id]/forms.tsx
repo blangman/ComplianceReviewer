@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { comment, decide, resubmitAd, takeReview, type FormState } from "@/app/actions";
+import { comment, decide, resubmitAd, startReview, type FormState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { DecisionKind } from "@/lib/labels";
@@ -18,7 +18,7 @@ function useToast(state: FormState) {
 const ErrorText = ({ children }: { children?: string }) =>
   children ? <p className="text-xs text-red-700">{children}</p> : null;
 
-export function TakeReviewButton({
+export function StartReviewButton({
   submissionId,
   assignee,
 }: {
@@ -26,12 +26,14 @@ export function TakeReviewButton({
   assignee: string | null;
 }) {
   return (
-    <form action={takeReview} className="flex items-center justify-between gap-3 text-sm">
+    <form action={startReview} className="flex flex-col gap-3 text-sm">
       <input type="hidden" name="submissionId" value={submissionId} />
-      <span className="text-muted-foreground">{assignee ? `With ${assignee}` : "Unassigned"}</span>
-      <Button type="submit" variant="outline" size="sm">
-        {assignee ? "Take over" : "Take this review"}
-      </Button>
+      <p className="text-muted-foreground">
+        {assignee
+          ? `${assignee} is reviewing this. Taking over starts your own review session.`
+          : "Start the review to record a decision. Your review time is measured from here."}
+      </p>
+      <Button type="submit">{assignee ? "Take over review" : "Start review"}</Button>
     </form>
   );
 }
@@ -129,13 +131,7 @@ export function DecisionForm({
   );
 }
 
-export function CommentForm({
-  submissionId,
-  versionId,
-}: {
-  submissionId: string;
-  versionId: string;
-}) {
+export function CommentForm({ submissionId }: { submissionId: string }) {
   // Uncontrolled on purpose: React resets the form after the action completes.
   const [state, action, pending] = useActionState<FormState, FormData>(comment, {});
   useEffect(() => {
@@ -145,7 +141,6 @@ export function CommentForm({
   return (
     <form action={action} className="flex flex-col gap-2 border-t pt-4">
       <input type="hidden" name="submissionId" value={submissionId} />
-      <input type="hidden" name="versionId" value={versionId} />
       <Textarea name="body" rows={2} required placeholder="Add a comment" />
       <ErrorText>{state.fieldErrors?.body}</ErrorText>
       <div className="flex justify-end">

@@ -24,13 +24,16 @@ export function SubmitForm({ partners }: { partners: { id: string; name: string 
   const [partnerId, setPartnerId] = useState("");
   const err = state.fieldErrors ?? {};
 
-  const due = computeDueAt(launch || null, new Date());
-  const dueLabel = due.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "America/New_York",
-  });
+  const dueLabel = launch
+    ? computeDueAt(launch, new Date()).toLocaleString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        timeZone: "America/New_York",
+      }) + " ET"
+    : null;
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <form action={action} className="bg-background flex flex-col gap-5 rounded-xl border p-6">
@@ -126,12 +129,18 @@ export function SubmitForm({ partners }: { partners: { id: string; name: string 
           label="Launch date"
           name="launchDate"
           error={err.launchDate}
-          hint={`Review due ${dueLabel}${launch ? " (2 business days before launch)" : " (3 business days; no launch date)"}`}
+          hint={
+            dueLabel
+              ? `Review due ${dueLabel}, the business day before launch`
+              : "Reviews are due by 5 PM ET the business day before launch"
+          }
         >
           <Input
             id="launchDate"
             name="launchDate"
             type="date"
+            required
+            min={today}
             value={launch}
             onChange={(e) => setLaunch(e.target.value)}
           />

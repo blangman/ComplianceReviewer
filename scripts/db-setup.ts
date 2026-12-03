@@ -1,6 +1,7 @@
-// Applies supabase/migrations/*.sql and then supabase/seed.sql with psql, in one transaction.
-// Reads SUPABASE_DB_URL from .env.local (never printed). Refuses if the schema already exists.
-// Usage: npm run db:setup
+// Applies new supabase/migrations/*.sql, then supabase/seed.sql (idempotent), with psql, in one
+// transaction. Applied migrations are tracked in public._migrations.
+// Reads SUPABASE_DB_URL from .env.local (never printed).
+// Usage: npm run db:setup            (add -- --with-history to load supabase/simulated_history.sql)
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -43,30 +44,55 @@ function psql(args: string[]) {
   });
 }
 
-const probe = psql(["-tAc", "select to_regclass('public.submissions') is not null"]);
-if (probe.status !== 0) {
-  console.error(
-    "Couldn't connect to the database:\n" + probe.stderr.replace(url, "<SUPABASE_DB_URL>"),
-  );
-  process.exit(1);
+const hide = (t: string) => t.replaceAll(url, "<SUPABASE_DB_URL>");
+const q = (sql: string) => {
+  const r = psql(["-tAc", sql]);
+  if (r.status !== 0) {
+    console.error("Database error:\n" + hide(r.stderr));
+    process.exit(1);
+  }
+  return r.stdout.trim();
+};
+
+// Track applied migrations. A database set up before tracking existed has the init schema.
+q(`create table if not exists public._migrations (name text primary key, applied_at timestamptz not null default now());
+   alter table public._migrations enable row level security;`);
+if (
+  q("select count(*) from public._migrations") === "0" &&
+  q("select to_regclass('public.submissions') is not null") === "t"
+) {
+  q("insert into public._migrations (name) values ('20261203190000_init.sql')");
 }
-if (probe.stdout.trim() === "t") {
-  console.log("The schema is already there (public.submissions exists). Nothing to do.");
-  process.exit(0);
-}
+const applied = new Set(q("select name from public._migrations").split("\n").filter(Boolean));
 
 const dir = join(process.cwd(), "supabase");
-const migrations = readdirSync(join(dir, "migrations"))
-  .filter((f) => f.endsWith(".sql"))
-  .sort()
-  .map((f) => join(dir, "migrations", f));
-const files = [...migrations, join(dir, "seed.sql")];
+const pending = readdirSync(join(dir, "migrations"))
+  .filter((f) => f.endsWith(".sql") && !applied.has(f))
+  .sort();
+const withHistory = process.argv.includes("--with-history");
 
-console.log("Applying in one transaction:");
+// Pending migrations, then the (idempotent) seed, then optional simulated history: one transaction.
+const files = [
+  ...pending.map((f) => join(dir, "migrations", f)),
+  join(dir, "seed.sql"),
+  ...(withHistory ? [join(dir, "simulated_history.sql")] : []),
+];
+const record = pending
+  .map((f) => `insert into public._migrations (name) values ('${f}');`)
+  .join(" ");
+
+console.log(
+  pending.length ? "Applying in one transaction:" : "No new migrations. Re-applying the seed:",
+);
 for (const f of files) console.log("  " + f.replace(process.cwd() + "/", ""));
-const res = psql(["--single-transaction", "-q", ...files.flatMap((f) => ["-f", f])]);
+const res = psql([
+  "--single-transaction",
+  "-q",
+  ...files.flatMap((f) => ["-f", f]),
+  ...(record ? ["-c", record] : []),
+]);
 if (res.status !== 0) {
-  console.error("\nFailed, nothing was applied:\n" + res.stderr.replace(url, "<SUPABASE_DB_URL>"));
+  console.error("\nFailed, nothing was applied:\n" + hide(res.stderr));
   process.exit(1);
 }
-console.log("\nDone. Next: npm run db:check, then npm run seed:queue");
+console.log("\nDone. Check with: npm run db:check");

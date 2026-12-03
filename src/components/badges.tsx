@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { dueState } from "@/lib/dates";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { assessLaunchRisk, type LaunchStatus } from "@/lib/workflow/launch-risk";
 import { ROUTE_LABEL, STATUS_LABEL, type SubmissionStatus } from "@/lib/labels";
 import type { Route } from "@/lib/prescreen/types";
 import { cn } from "@/lib/utils";
@@ -51,34 +52,60 @@ const fmtTime = new Intl.DateTimeFormat("en-US", {
 export const formatDate = (iso: string) => fmt.format(new Date(iso));
 export const formatDateTime = (iso: string) => fmtTime.format(new Date(iso));
 
-/** Call only from request-time components (it reads the clock). */
-export function DueBadge({
+/** Overdue / At risk / On track for an open ad. Call only from request-time components. */
+export function LaunchBadge({
   dueAt,
   status,
+  route,
   now,
+  showDate = true,
 }: {
   dueAt: string | null;
   status: SubmissionStatus;
+  route: Route | null;
   now: Date;
+  showDate?: boolean;
 }) {
   if (!dueAt) return <span className="text-muted-foreground">—</span>;
-  const done = status === "approved" || status === "rejected";
-  const state = done ? "ok" : dueState(new Date(dueAt), now);
+  const risk = assessLaunchRisk({ dueAt: new Date(dueAt), now, route, status });
+  const style: Record<LaunchStatus, string> = {
+    overdue: "border-red-200 bg-red-50 text-red-800",
+    at_risk: "border-amber-200 bg-amber-50 text-amber-900",
+    on_track: "border-slate-200 bg-slate-50 text-slate-700",
+    done: "",
+  };
+  const text: Record<LaunchStatus, string> = {
+    overdue: "Overdue",
+    at_risk: "At risk",
+    on_track: "On track",
+    done: "",
+  };
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <span className={cn(state === "overdue" && "font-medium text-red-700")}>
-        {formatDate(dueAt)}
-      </span>
-      {state === "overdue" && (
-        <Badge variant="outline" className="border-red-200 bg-red-50 text-red-800">
-          Overdue
-        </Badge>
+      {showDate && (
+        <span className={cn(risk.status === "overdue" && "font-medium text-red-700")}>
+          {formatDue(dueAt)}
+        </span>
       )}
-      {state === "due_soon" && (
-        <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-900">
-          Due soon
-        </Badge>
+      {risk.status !== "done" && (
+        <Tooltip>
+          <TooltipTrigger render={<span className="relative z-10" />}>
+            <Badge variant="outline" className={style[risk.status]}>
+              {text[risk.status]}
+            </Badge>
+          </TooltipTrigger>
+          <TooltipContent>{risk.label}</TooltipContent>
+        </Tooltip>
       )}
     </span>
   );
 }
+
+const fmtDue = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  timeZone: "America/New_York",
+});
+export const formatDue = (iso: string) => `${fmtDue.format(new Date(iso))} ET`;

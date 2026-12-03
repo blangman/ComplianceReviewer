@@ -53,6 +53,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   submitted: "submitted version 1",
   resubmitted: "resubmitted",
   assigned: "took the review",
+  review_started: "started reviewing",
   commented: "commented",
   decided: "decided",
   approved: "approved",

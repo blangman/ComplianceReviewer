@@ -15,14 +15,21 @@
   - Review page: take review, four decisions (comment required except plain approve; no default choice), comments, earlier versions, decisions, activity log; approval codes
   - Server-side guards: no self-review, senior-routed ads need a senior reviewer, stale-version and double-decision protection
   - `npm run seed:queue` loads 12 fixtures across every status; `src/lib/dates.ts` + tests
+- Merged `review-fixes` (2026-12-03): flag kinds, append-only log for every role, review sessions, QA sampling, Postgres functions for every write, metrics view, launch risk, 33 dev + 10 holdout fixtures, simulated history
+- PLAN Step 1 (2026-12-03): integrity migration + simulated history (180 ads) applied to Supabase; `npm run db:setup` now tracks applied migrations in `public._migrations` (`-- --with-history` loads the simulated history)
+- PLAN Step 2 (2026-12-03), verified locally end to end in Chromium:
+  - All writes go through `submit_ad`, `start_review`, `decide_submission`, `resubmit_ad`, `add_comment`; database messages are shown in the UI (`WorkflowError`)
+  - Decision form only after "Start review" (opens a timed review session); admins can't review, only marketers submit
+  - Launch date required; due preview matches `compute_due_at` (5 PM ET, business day before launch)
+  - Queue: Overdue / At risk / On track badges with due time, ordered by `compareQueueItems`; reviewers never see their own submissions; simulated rows excluded
 
 ## In progress
 
-- Deploy L1 to Vercel (env vars + `vercel deploy --prod`)
+- Deploy to Vercel (env vars + `vercel deploy --prod`), then `/demo-check` on production
 
 ## Next
 
-- L2 rules engine + library (see PLAN.md)
+- PLAN Step 3: metrics page, rules engine (`deterministic.ts` → `record_prescreen`), rules and library pages
 
 ## Decisions
 

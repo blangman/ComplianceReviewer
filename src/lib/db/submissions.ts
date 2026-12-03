@@ -24,6 +24,8 @@ export interface SubmissionRow {
   risk_score: number | null;
   current_version: number;
   approval_code: string | null;
+  qa_sampled: boolean;
+  llm_status: "ok" | "unavailable" | "skipped" | null;
   launch_date: string | null;
   due_at: string | null;
   created_at: string;
@@ -76,6 +78,7 @@ export interface PartnerRow {
 const SUBMISSION_SELECT = `
   id, title, product, channel, source, partner_id, submitter_id, assignee_id, status, route,
   risk_score, current_version, approval_code, launch_date, due_at, created_at, updated_at,
+  qa_sampled, llm_status,
   partner:partners(id, name),
   submitter:app_users!submissions_submitter_id_fkey(id, name),
   assignee:app_users!submissions_assignee_id_fkey(id, name)
@@ -89,6 +92,7 @@ export interface QueueFilters {
   route?: Route;
   partnerId?: string;
   submitterId?: string;
+  excludeSubmitterId?: string; // reviewers never see their own submissions in the queue
 }
 
 export async function listSubmissions(f: QueueFilters = {}): Promise<SubmissionRow[]> {
@@ -98,6 +102,8 @@ export async function listSubmissions(f: QueueFilters = {}): Promise<SubmissionR
   if (f.route) q = q.eq("route", f.route);
   if (f.partnerId) q = q.eq("partner_id", f.partnerId);
   if (f.submitterId) q = q.eq("submitter_id", f.submitterId);
+  if (f.excludeSubmitterId) q = q.neq("submitter_id", f.excludeSubmitterId);
+  q = q.eq("is_simulated", false); // simulated history is for the metrics page only
   q = q.order("due_at", { ascending: true, nullsFirst: false }).limit(200);
   return must(await q) as unknown as SubmissionRow[];
 }
@@ -153,19 +159,20 @@ export async function getSubmission(id: string): Promise<SubmissionDetail | null
   };
 }
 
-// ---------- Writes. Each state change writes its audit event before returning.
+// ---------- Writes. Every state change is a Postgres function (supabase/migrations/
+// 20261203213000_integrity_and_throughput.sql) that makes the change and writes its audit
+// event in one transaction, and enforces separation of duties. Never write tables directly.
 
-async function audit(
-  submissionId: string,
-  actorId: string,
-  action: string,
-  payload: Record<string, unknown> = {},
-) {
-  must(
-    await db()
-      .from("audit_events")
-      .insert({ submission_id: submissionId, actor_id: actorId, action, payload }),
-  );
+/** A rule the database enforced (e.g. separation of duties). Safe to show to the user. */
+export class WorkflowError extends Error {}
+
+async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await db().rpc(fn, args);
+  if (error) {
+    const msg = error.message.charAt(0).toUpperCase() + error.message.slice(1);
+    throw new WorkflowError(msg.endsWith(".") ? msg : `${msg}.`);
+  }
+  return data as T;
 }
 
 export interface NewSubmission {
@@ -175,177 +182,67 @@ export interface NewSubmission {
   source: Source;
   partnerId: string | null;
   launchDate: string | null;
-  dueAt: Date;
   content: string;
   submitterId: string;
-  createdAt?: Date; // seed script only
 }
 
-export async function createSubmission(s: NewSubmission): Promise<string> {
-  const created = must(
-    await db()
-      .from("submissions")
-      .insert({
-        title: s.title,
-        product: s.product,
-        channel: s.channel,
-        source: s.source,
-        partner_id: s.partnerId,
-        submitter_id: s.submitterId,
-        launch_date: s.launchDate,
-        due_at: s.dueAt.toISOString(),
-        ...(s.createdAt ? { created_at: s.createdAt.toISOString() } : {}),
-      })
-      .select("id")
-      .single(),
-  ) as { id: string };
-
-  const v = await db()
-    .from("versions")
-    .insert({
-      submission_id: created.id,
-      version_no: 1,
-      content: s.content,
-      created_by: s.submitterId,
-    })
-    .select("id")
-    .single();
-  if (v.error) {
-    // No audit row yet, so the orphan can still be removed.
-    await db().from("submissions").delete().eq("id", created.id);
-    throw new Error(v.error.message);
-  }
-
-  await audit(created.id, s.submitterId, "submitted", {
-    version: 1,
-    title: s.title,
-    product: s.product,
-    channel: s.channel,
-    source: s.source,
+/** Returns the new submission id. The database computes the due date from the launch date. */
+export async function submitAd(s: NewSubmission): Promise<string> {
+  const rows = await call<{ new_submission_id: string; new_version_id: string }[]>("submit_ad", {
+    p_submitter_id: s.submitterId,
+    p_title: s.title,
+    p_product: s.product,
+    p_channel: s.channel,
+    p_source: s.source,
+    p_partner_id: s.partnerId,
+    p_launch_date: s.launchDate,
+    p_content: s.content,
   });
-  return created.id;
+  return rows[0].new_submission_id;
 }
 
-export async function assignToMe(submissionId: string, reviewerId: string) {
-  must(
-    await db()
-      .from("submissions")
-      .update({ assignee_id: reviewerId, status: "in_review" })
-      .eq("id", submissionId)
-      .in("status", ["submitted", "in_review"]),
-  );
-  await audit(submissionId, reviewerId, "assigned");
+/** Opens a review session (reviewer time is measured from here) and assigns the reviewer. */
+export async function startReview(submissionId: string, reviewerId: string) {
+  await call("start_review", { p_reviewer_id: reviewerId, p_submission_id: submissionId });
 }
 
-export async function addComment(
-  submissionId: string,
-  versionId: string | null,
-  authorId: string,
-  body: string,
-) {
-  must(
-    await db()
-      .from("comments")
-      .insert({ submission_id: submissionId, version_id: versionId, author_id: authorId, body }),
-  );
-  await audit(submissionId, authorId, "commented", { excerpt: body.slice(0, 140) });
+export async function addComment(submissionId: string, authorId: string, body: string) {
+  await call("add_comment", { p_author_id: authorId, p_submission_id: submissionId, p_body: body });
 }
-
-const DECISION_STATUS: Record<DecisionKind, SubmissionStatus> = {
-  approve: "approved",
-  approve_with_changes: "approved",
-  request_changes: "changes_requested",
-  reject: "rejected",
-};
 
 export async function decide(args: {
   submissionId: string;
-  versionId: string;
   reviewerId: string;
   kind: DecisionKind;
   comment: string | null;
-}): Promise<{ approvalCode: string | null }> {
-  const status = DECISION_STATUS[args.kind];
-  const approvalCode =
-    status === "approved" ? (must(await db().rpc("next_approval_code")) as string) : null;
-
-  // Guard against double decisions: only move from a reviewable state.
-  const updated = must(
-    await db()
-      .from("submissions")
-      .update({
-        status,
-        assignee_id: args.reviewerId,
-        ...(approvalCode ? { approval_code: approvalCode } : {}),
-      })
-      .eq("id", args.submissionId)
-      .in("status", ["submitted", "in_review"])
-      .select("id"),
-  ) as { id: string }[];
-  if (updated.length === 0) throw new Error("This submission is no longer awaiting a decision.");
-
-  must(
-    await db().from("decisions").insert({
-      submission_id: args.submissionId,
-      version_id: args.versionId,
-      reviewer_id: args.reviewerId,
-      kind: args.kind,
-      comment: args.comment,
-    }),
+}): Promise<{ approvalCode: string | null; qaSampled: boolean }> {
+  const rows = await call<{ approval_code: string | null; qa_sampled: boolean }[]>(
+    "decide_submission",
+    {
+      p_reviewer_id: args.reviewerId,
+      p_submission_id: args.submissionId,
+      p_kind: args.kind,
+      p_comment: args.comment,
+    },
   );
-  await audit(args.submissionId, args.reviewerId, "decided", {
-    kind: args.kind,
-    comment: args.comment,
-    approval_code: approvalCode,
-  });
-  return { approvalCode };
+  return { approvalCode: rows[0]?.approval_code ?? null, qaSampled: !!rows[0]?.qa_sampled };
 }
 
+/** Returns the new version number. */
 export async function resubmit(args: {
   submissionId: string;
   authorId: string;
   content: string;
   note: string | null;
 }): Promise<number> {
-  const s = must(
-    await db()
-      .from("submissions")
-      .select("current_version, status, submitter_id")
-      .eq("id", args.submissionId)
-      .single(),
-  ) as { current_version: number; status: SubmissionStatus; submitter_id: string };
-  if (s.status !== "changes_requested")
-    throw new Error("Only ads with changes requested can be resubmitted.");
-
-  const next = s.current_version + 1;
-  const v = must(
-    await db()
-      .from("versions")
-      .insert({
-        submission_id: args.submissionId,
-        version_no: next,
-        content: args.content,
-        created_by: args.authorId,
-      })
-      .select("id")
-      .single(),
-  ) as { id: string };
-  must(
-    await db()
-      .from("submissions")
-      .update({ current_version: next, status: "submitted" })
-      .eq("id", args.submissionId),
-  );
-  if (args.note) {
-    must(
-      await db().from("comments").insert({
-        submission_id: args.submissionId,
-        version_id: v.id,
-        author_id: args.authorId,
-        body: args.note,
-      }),
-    );
-  }
-  await audit(args.submissionId, args.authorId, "resubmitted", { version: next, note: args.note });
-  return next;
+  await call("resubmit_ad", {
+    p_actor_id: args.authorId,
+    p_submission_id: args.submissionId,
+    p_content: args.content,
+  });
+  if (args.note) await addComment(args.submissionId, args.authorId, args.note);
+  const row = must(
+    await db().from("submissions").select("current_version").eq("id", args.submissionId).single(),
+  ) as { current_version: number };
+  return row.current_version;
 }

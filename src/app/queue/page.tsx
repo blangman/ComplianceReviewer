@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { SubmissionTable } from "@/components/submission-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPartners, listSubmissions, type QueueFilters } from "@/lib/db/submissions";
+import { currentPersona } from "@/lib/session";
+import { assessLaunchRisk, compareQueueItems } from "@/lib/workflow/launch-risk";
 import {
   PRODUCT_LABEL,
   ROUTE_LABEL,
@@ -26,7 +28,8 @@ export default function QueuePage({ searchParams }: PageProps<"/queue">) {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
         <p className="text-muted-foreground text-sm">
-          Sorted by due date. Ads are due two business days before launch.
+          Overdue first, then at risk of missing launch, then by due time. Reviews are due by 5 PM
+          ET the business day before launch.
         </p>
       </div>
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
@@ -55,8 +58,24 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
     route: ROUTES.includes(one(sp.route) as Route) ? (one(sp.route) as Route) : undefined,
     partnerId: one(sp.partner),
   };
-  const [rows, partners] = await Promise.all([listSubmissions(filters), listPartners()]);
+  const me = await currentPersona();
+  filters.excludeSubmitterId = me.id; // never review your own work
+  const [unsorted, partners] = await Promise.all([listSubmissions(filters), listPartners()]);
   const now = new Date();
+  const rows = unsorted
+    .map((s) => {
+      const dueAt = new Date(s.due_at ?? s.created_at);
+      return {
+        s,
+        item: {
+          dueAt,
+          riskScore: s.risk_score,
+          launch: assessLaunchRisk({ dueAt, now, route: s.route, status: s.status }),
+        },
+      };
+    })
+    .sort((a, b) => compareQueueItems(a.item, b.item))
+    .map((x) => x.s);
 
   return (
     <div className="flex flex-col gap-4">

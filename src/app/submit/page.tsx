@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPartners } from "@/lib/db/submissions";
+import { canSubmit } from "@/lib/personas";
 import { currentPersona } from "@/lib/session";
 import { SubmitForm } from "./submit-form";
 
@@ -25,10 +26,10 @@ export default function SubmitPage() {
 
 async function SubmitFormLoader() {
   const [me, partners] = await Promise.all([currentPersona(), listPartners()]);
-  if (me.role !== "marketer" && me.role !== "admin") {
+  if (!canSubmit(me.role)) {
     return (
       <div className="bg-background rounded-xl border p-6 text-sm">
-        You&apos;re viewing as <strong>{me.name}</strong>, a reviewer. Switch to{" "}
+        You&apos;re viewing as <strong>{me.name}</strong>, who doesn&apos;t submit ads. Switch to{" "}
         <strong>Maya Chen</strong> or <strong>Leo Park</strong> (top right) to submit an ad.
       </div>
     );

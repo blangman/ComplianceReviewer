@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DueBadge, RouteBadge, StatusBadge } from "@/components/badges";
+import { LaunchBadge, RouteBadge, StatusBadge } from "@/components/badges";
 import {
   Table,
   TableBody,
@@ -37,7 +37,7 @@ export function SubmissionTable({
             <TableHead>Source</TableHead>
             <TableHead>Route</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Due</TableHead>
+            <TableHead>Review due</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -70,7 +70,7 @@ export function SubmissionTable({
                 <StatusBadge status={s.status} />
               </TableCell>
               <TableCell>
-                <DueBadge dueAt={s.due_at} status={s.status} now={now} />
+                <LaunchBadge dueAt={s.due_at} status={s.status} route={s.route} now={now} />
               </TableCell>
             </TableRow>
           ))}

@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DueBadge, formatDate, formatDateTime, RouteBadge, StatusBadge } from "@/components/badges";
+import {
+  formatDate,
+  formatDateTime,
+  formatDue,
+  LaunchBadge,
+  RouteBadge,
+  StatusBadge,
+} from "@/components/badges";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSubmission, type AuditRow, type SubmissionDetail } from "@/lib/db/submissions";
 import {
@@ -13,7 +20,7 @@ import {
 } from "@/lib/labels";
 import { canReview, type Persona } from "@/lib/personas";
 import { currentPersona } from "@/lib/session";
-import { CommentForm, DecisionForm, ResubmitForm, TakeReviewButton } from "./forms";
+import { CommentForm, DecisionForm, ResubmitForm, StartReviewButton } from "./forms";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -58,7 +65,7 @@ async function Detail({
 
       {sp.created && (
         <Banner tone="info">
-          Submitted. It&apos;s in the review queue, due {s.due_at ? formatDate(s.due_at) : "soon"}.
+          Submitted. It&apos;s in the review queue, due {s.due_at ? formatDue(s.due_at) : "soon"}.
           You&apos;ll see the decision and any comments here.
         </Banner>
       )}
@@ -120,7 +127,7 @@ async function Detail({
                 </div>
               ))}
               {(canReview(me.role) || s.submitter_id === me.id) && (
-                <CommentForm submissionId={s.id} versionId={current?.id ?? ""} />
+                <CommentForm submissionId={s.id} />
               )}
             </div>
           </section>
@@ -174,12 +181,34 @@ async function Detail({
 
 function describe(a: AuditRow): string {
   const p = a.payload ?? {};
-  if (a.action === "decided") {
-    const kind = DECISION_LABEL[p.kind as DecisionKind]?.toLowerCase() ?? "decided";
-    return p.approval_code ? `${kind} (${p.approval_code})` : kind;
+  switch (a.action) {
+    case "decided": {
+      // older events (before the database functions) stored the decision as `kind`
+      const k = (p.decision ?? p.kind) as DecisionKind;
+      const label = DECISION_LABEL[k]?.toLowerCase() ?? "decided";
+      return p.approval_code ? `${label} (${p.approval_code})` : label;
+    }
+    case "resubmitted":
+      return `resubmitted as version ${p.version_no ?? p.version}`;
+    case "submitted":
+      return "submitted version 1";
+    case "prescreened":
+      return `pre-screened: ${p.flags_kept ?? 0} flags, routed ${String(p.route ?? "").replace("_", " ")}`;
+    case "flag_accepted":
+      return `accepted a ${p.rule_id} flag`;
+    case "flag_dismissed":
+      return `dismissed a ${p.rule_id} flag: ${p.reason}`;
+    case "issue_added":
+      return `added an issue (${p.rule_id})`;
+    case "qa_sampled":
+      return "picked this approval for a senior QA check";
+    case "qa_confirmed":
+      return "confirmed the approval in QA";
+    case "qa_defect":
+      return "found a defect in QA";
+    default:
+      return AUDIT_LABEL[a.action] ?? a.action.replaceAll("_", " ");
   }
-  if (a.action === "resubmitted") return `resubmitted as version ${p.version}`;
-  return AUDIT_LABEL[a.action] ?? a.action.replaceAll("_", " ");
 }
 
 function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
@@ -190,7 +219,10 @@ function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
     ["Source", s.source === "affiliate" ? `Affiliate · ${s.partner?.name ?? "—"}` : "In-house"],
     ["Submitted by", s.submitter.name],
     ["Launch", s.launch_date ? formatDate(`${s.launch_date}T12:00:00Z`) : "Not set"],
-    ["Due", <DueBadge key="due" dueAt={s.due_at} status={s.status} now={now} />],
+    [
+      "Review due",
+      <LaunchBadge key="due" dueAt={s.due_at} status={s.status} route={s.route} now={now} />,
+    ],
     ["Reviewer", s.assignee?.name ?? "Unassigned"],
     ["Version", `v${s.current_version}`],
   ];
@@ -228,16 +260,17 @@ function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: Persona }) 
       <section className="bg-background rounded-xl border">
         <h2 className="border-b px-5 py-3 text-sm font-medium">Decision</h2>
         <div className="flex flex-col gap-4 px-5 py-4">
-          {s.assignee_id !== me.id && (
-            <TakeReviewButton submissionId={s.id} assignee={s.assignee?.name ?? null} />
+          {s.status === "in_review" && s.assignee_id === me.id ? (
+            <DecisionForm submissionId={s.id} versionId={current.id} />
+          ) : (
+            <StartReviewButton submissionId={s.id} assignee={s.assignee?.name ?? null} />
           )}
-          <DecisionForm submissionId={s.id} versionId={current.id} />
         </div>
       </section>
     );
   }
 
-  if (s.status === "changes_requested" && (s.submitter_id === me.id || me.role === "admin")) {
+  if (s.status === "changes_requested" && s.submitter_id === me.id) {
     return (
       <section className="bg-background rounded-xl border border-amber-300">
         <h2 className="border-b px-5 py-3 text-sm font-medium">Resubmit with changes</h2>
