@@ -42,13 +42,16 @@
 - QA sample tab (2026-12-04): `/qa` for senior reviewers (admins read only). Pending fast-lane samples with Confirm approval / Record defect (notes required); the approver can't QA their own approval; checked samples listed, simulated ones tagged. Migration `20261204050000_qa_once.sql`: a sample completes once, a defect needs notes. Fixed the Metrics "QA open" count (it counted null outcomes; the column defaults to `pending`)
   - Verified: `supabase/tests/qa.sql` on a throwaway local Postgres; page loads as Priya with no console errors. Not yet clicked through end to end (no live pending sample)
 
+- QA migration applied to Supabase with `npm run db:setup` (2026-12-04). Test ads on the live site: 3 open ones rejected as test data through the workflow (the append-only log means they can't be deleted)
+- README rewritten (2026-12-04): tour, safeguards, what's not built; RESEARCH.md marks the library, self-check and evidence pack as roadmap
+
 ## In progress
 
-- Apply `20261204050000_qa_once.sql` to Supabase (the page works without it; it closes the overwrite gap)
+- None
 
 ## Next
 
-- README polish; final check of the live site
+- Final check of the live site
 
 ## Decisions
 
