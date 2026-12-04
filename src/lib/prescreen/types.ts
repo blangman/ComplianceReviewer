@@ -1,6 +1,6 @@
 // Shared domain types. The rules engine, the LLM parser, the UI, the database layer
 // and the eval harness all import from here. Keep in sync with
-// .claude/skills/compliance-rules/reference/schemas.md and supabase/migrations.
+// docs/rulebook/schemas.md and supabase/migrations.
 
 export const PRODUCTS = ["personal_loan", "credit_card", "mortgage_prequal"] as const;
 export const CHANNELS = [

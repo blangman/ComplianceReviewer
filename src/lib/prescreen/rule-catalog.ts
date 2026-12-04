@@ -1,6 +1,6 @@
-// Rule metadata (IDs, severities, scope, citations). Mirrors
-// .claude/skills/compliance-rules/reference/rules.md. Detection patterns are added in Level 2;
-// LLM guidance text is added in Level 3. Rule IDs are stable forever.
+// Rule metadata (IDs, severities, scope, citations). Mirrors docs/rulebook/rules.md.
+// Detection lives in deterministic.ts (rules engine) and llm.ts (Claude); reviewer guidance and
+// fixes in rule-text.ts. Rule IDs are stable forever: flags and audit events refer to them.
 import type { Channel, Product, Rule, Severity, Source } from "./types";
 
 type CatalogEntry = Pick<Rule, "id" | "title" | "severity" | "citation" | "flagKind"> & {

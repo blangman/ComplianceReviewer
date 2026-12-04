@@ -1,5 +1,5 @@
 // Pre-screen eval: precision, recall, critical misses and clean-ad false alarms against the
-// labeled fixtures (metric definitions: .claude/skills/compliance-rules/reference/schemas.md).
+// labeled fixtures (metric definitions: docs/rulebook/schemas.md).
 //   npm run eval                    rules engine + Claude, EVAL_REPEATS runs per ad (default 3)
 //   EVAL_FAST=1 npm run eval        rules engine only, no API calls
 //   npm run eval -- REGZ-CE-TRIGGER only fixtures that expect or get this rule

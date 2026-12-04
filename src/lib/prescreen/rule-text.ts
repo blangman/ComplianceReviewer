@@ -1,6 +1,6 @@
 // Reviewer-facing guidance and suggested fixes per rule, and which layer can catch it.
-// Mirrors .claude/skills/compliance-rules/reference/rules.md. The rules engine puts `fix` on
-// its flags; the Claude pre-screen (Step 4) will get `guidance` in its prompt.
+// Mirrors docs/rulebook/rules.md. The rules engine puts `fix` on its flags; the Claude
+// pre-screen gets `guidance` in its prompt for the rules it checks (layer "both" or "llm").
 //   det  a keyword or pattern check catches it
 //   both the rules engine catches the common wording; Claude catches paraphrases and context
 //   llm  needs judgment: only the Claude pre-screen checks it

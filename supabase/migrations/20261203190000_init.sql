@@ -42,7 +42,7 @@ create table rules (
   citation text not null,
   guidance text not null default '',
   fix_template text,
-  patterns text[] not null default '{}',     -- deterministic layer (Level 2)
+  patterns text[] not null default '{}',     -- unused for now: the rules engine's checks live in src/lib/prescreen/deterministic.ts
   requires text[] not null default '{}',
   enabled boolean not null default true,
   version int not null default 1,

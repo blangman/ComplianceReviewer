@@ -1,6 +1,6 @@
 # ClearPath Review
 
-**Live demo:** https://clearpath-review-mu.vercel.app · **Take-home for:** marketing-compliance throughput at ClearPath Financial (fictional)
+**Live demo:** https://clearpath-review-mu.vercel.app · A working prototype for marketing-compliance review at ClearPath Financial (a fictional lender)
 
 ClearPath's compliance team reviews marketing in Excel and email, and it's holding up growth. ClearPath Review replaces that with:
 
@@ -114,8 +114,6 @@ npm run seed:queue                # optional: a demo queue from the fixture ads
 npm run dev
 ```
 
-`bash scripts/claude-setup.sh` installs the Claude Code tooling used to build this. You don't need it to run the app.
-
 ## Checks
 
 ```bash
@@ -126,11 +124,11 @@ npm run eval                      # with Claude: 3 runs per ad, cached; ~$0.05 p
 # database guardrail tests (throwaway local Postgres): see supabase/tests/README.md
 ```
 
-## How it was built
+## More
 
-- Design decisions, safeguards, limits and roadmap: [`docs/DESIGN.md`](docs/DESIGN.md)
+- Design decisions, safeguards, decision log and roadmap: [`docs/DESIGN.md`](docs/DESIGN.md)
 - Industry research: [`docs/RESEARCH.md`](docs/RESEARCH.md)
-- Build plan and status: [`PLAN.md`](PLAN.md), [`PROGRESS.md`](PROGRESS.md)
-- Built with Claude Code. The project's MCP servers, hooks and skills are in `.claude/` and `.mcp.json` ([`docs/CLAUDE_KIT.md`](docs/CLAUDE_KIT.md)).
+- Rulebook (rules, product sheet, schemas): [`docs/rulebook/`](docs/rulebook/)
+- Built with Claude Code.
 
 _ClearPath Financial, its partners and staff are fictional. Nothing here is legal advice._

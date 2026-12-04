@@ -3,8 +3,8 @@
 //   present  a verbatim quote of the offending words, with offsets
 //   missing  the element that's absent (absence_confirmed: this code checked for it), with an
 //            optional anchor quote of the trigger that made it required
-// The Claude pre-screen (Step 4) adds judgment on top and can never remove these flags.
-// Rulebook: .claude/skills/compliance-rules/reference/rules.md. Tuned only against
+// The Claude pre-screen (llm.ts) adds judgment on top and can never remove these flags.
+// Rulebook: docs/rulebook/rules.md. Tuned only against
 // fixtures/ads (development); fixtures/holdout is never used for tuning.
 import { PRODUCT_TERMS } from "./products";
 import { RULE_BY_ID } from "./rule-catalog";

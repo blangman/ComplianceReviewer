@@ -1,6 +1,6 @@
 // ClearPath's fictional product sheet. The "terms actually available" checks
 // (REGZ-AVAILABLE-TERMS, AFF-STALE-TERMS) compare advertised numbers against this.
-// Mirrors .claude/skills/compliance-rules/reference/products.md.
+// Mirrors docs/rulebook/products.md.
 import type { Product } from "./types";
 
 export const PRODUCT_SHEET_EFFECTIVE = "2026-12-01";

@@ -1,6 +1,5 @@
 .next
 node_modules
 package-lock.json
-.claude/skills/systematic-debugging
-.claude/skills/verification-before-completion
+.claude
 supabase/.temp
