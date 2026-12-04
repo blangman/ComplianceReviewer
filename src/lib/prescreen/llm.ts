@@ -21,7 +21,7 @@ import { RULE_TEXT } from "./rule-text";
 import type { Flag, LlmStatus } from "./types";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
-export const PROMPT_VERSION = "llm-2026-12-04.1";
+export const PROMPT_VERSION = "llm-2026-12-04.2";
 const MAX_TOKENS = 4000; // includes adaptive thinking
 const TIMEOUT_MS = 25_000;
 
@@ -52,6 +52,15 @@ export interface LlmResult {
 const inScope = <T extends string>(scope: T[] | "all", v: T) =>
   scope === "all" || scope.includes(v);
 
+/**
+ * The rules Claude checks for this ad: those in scope that need judgment ("both" or "llm").
+ * Rules the engine settles exactly (APR wording, product-sheet ranges, required IDs and
+ * opt-outs: "det") stay with the engine; on the eval, Claude's flags for them were noise.
+ */
+export function claudeRulesFor(ad: Pick<AdInput, "product" | "channel" | "source">) {
+  return rulesFor(ad).filter((r) => RULE_TEXT[r.id]?.layer !== "det");
+}
+
 /** The rules that apply to this ad, in catalog order (stable prompts, reproducible eval). */
 export function rulesFor(ad: Pick<AdInput, "product" | "channel" | "source">) {
   return RULE_CATALOG.filter(
@@ -70,7 +79,7 @@ const KIND_HINT = {
 } as const;
 
 export function systemPrompt(ad: Pick<AdInput, "product" | "channel" | "source">): string {
-  const rules = rulesFor(ad)
+  const rules = claudeRulesFor(ad)
     .map(
       (r) =>
         `- ${r.id} (${r.severity}; ${KIND_HINT[r.flagKind]}): ${r.title}. ${RULE_TEXT[r.id].guidance}`,
@@ -88,8 +97,8 @@ ${JSON.stringify(PRODUCT_TERMS[ad.product])}
 
 How to answer:
 - One flag per distinct issue. kind "present": "quote" must be copied character for character from the ad (a short phrase, not the whole ad); "missingElement" is "". kind "missing": "missingElement" names what's absent (e.g. "APR", "NMLS ID"); "quote" is the trigger words copied exactly from the ad, or "" if there is none.
-- The rules engine's flags are listed in the request. Don't repeat them; add what they missed: paraphrases, implied claims, context and judgment calls.
-- Flag real issues only. A false alarm costs reviewer time. A clean ad gets an empty list.
+- The rules engine has already checked these words and rules; its flags are listed in the request. Don't flag those words again under any rule, and don't repeat its findings. Add only what it can't see: reworded or implied claims and judgment calls.
+- Flag only what a compliance reviewer would require the marketer to change. If you're unsure, leave it out: every false alarm costs reviewer time. Most ads have nothing to add; then return an empty list.
 - "explanation": one or two plain sentences for the reviewer. "suggestedFix": concrete replacement copy or the element to add. "confidence": 0 to 1.`;
 }
 
@@ -132,7 +141,7 @@ type RawFlag = z.infer<typeof OutputSchema>["flags"][number];
 
 /** Server-side checks on Claude's flags: rule in scope, catalog severity, verbatim quotes. */
 export function validateLlmFlags(ad: AdInput, raw: RawFlag[]): { flags: Flag[]; dropped: number } {
-  const scope = new Map(rulesFor(ad).map((r) => [r.id, r]));
+  const scope = new Map(claudeRulesFor(ad).map((r) => [r.id, r]));
   const flags: Flag[] = [];
   for (const f of raw) {
     const rule = scope.get(f.ruleId);

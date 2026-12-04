@@ -117,6 +117,8 @@ Rules are data (`rules` table, versioned) with the citation and guidance on each
 - **Claude's output varies between runs,** so the eval runs each ad 3 times and reports the mean and the spread; a rule flagged in some runs but not others is reported as unstable.
 - **The gate is zero critical misses** (expected high-severity rules not flagged) on the development set; holdout results are reported alongside, never tuned against.
 - Live quality: flag acceptance rate per rule (precision proxy) and AI catch rate against reviewer-added issues (recall proxy).
+- **Results (2026-12-04, Haiku 5.5):** development recall 99%, precision 86%, 0 critical misses; holdout recall 85% (rules engine alone: 77%), precision 89%, 2 critical misses (a reworded "no credit check", an age-targeting phrase). Full table in the README.
+- **What the first Claude run taught us:** with every rule in its prompt, Claude added 88 flags on the development set and only 6 were right (precision fell from 100% to 69%), and its confidence scores didn't separate the two. Two design changes fixed most of it: Claude only checks rules that need judgment (the engine keeps the exact ones: APR wording, product-sheet ranges, required IDs and opt-outs), and a Claude flag on words the engine already highlighted is dropped as redundant. Rules-engine flags are never removed.
 
 ## 10. Not in scope, and what's next
 

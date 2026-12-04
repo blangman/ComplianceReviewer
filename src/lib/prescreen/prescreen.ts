@@ -52,16 +52,15 @@ const overlaps = (a: Flag, b: Flag) =>
 
 /**
  * Union of both layers. Every rules-engine flag is kept. A Claude flag is added unless the rules
- * engine already covers it: a missing element under the same rule, or a quote overlapping one
- * of the same rule. Claude's other findings for that rule (a second phrase) are kept.
+ * engine already covers it: the same missing element under the same rule, or words the engine
+ * already highlighted (under any rule: the reviewer already has that phrase in front of them).
  */
 export function union(det: Flag[], llm: Flag[]): Flag[] {
   const extra = llm.filter(
     (l) =>
       !det.some(
         (d) =>
-          d.ruleId === l.ruleId &&
-          (d.kind === "missing" && l.kind === "missing" ? true : overlaps(d, l)),
+          (d.ruleId === l.ruleId && d.kind === "missing" && l.kind === "missing") || overlaps(d, l),
       ),
   );
   return dedupe([...det, ...extra]);

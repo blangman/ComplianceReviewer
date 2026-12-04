@@ -61,7 +61,7 @@ export const RULE_TEXT: Record<string, { layer: DetectionLayer; guidance: string
     fix: "Remove it. Offer “Check your rate in minutes.”",
   },
   "UDAAP-NO-CREDIT-CHECK": {
-    layer: "det",
+    layer: "both",
     guidance: "ClearPath runs a credit check at application, so “no credit check” is false.",
     fix: "“Checking your rate won't affect your credit score. A hard inquiry happens only if you accept an offer.”",
   },
