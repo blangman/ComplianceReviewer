@@ -18,9 +18,14 @@ export default function MySubmissionsPage({ searchParams }: PageProps<"/submissi
             Everything you&apos;ve sent to compliance, with status and approval codes.
           </p>
         </div>
-        <Link href="/submit" className={buttonVariants()}>
-          Submit an ad
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/submit/batch" className={buttonVariants({ variant: "outline" })}>
+            Submit a batch
+          </Link>
+          <Link href="/submit" className={buttonVariants()}>
+            Submit an ad
+          </Link>
+        </div>
       </div>
       <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
         <Mine searchParams={searchParams} />

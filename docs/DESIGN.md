@@ -34,6 +34,8 @@ By queue (simulated): fast lane 9 h to decision and 5 min of reviewer time; stan
 
 Where the gains come from: structured intake (no chasing missing details), the pre-screen (reviewers start from a marked-up ad), routing by risk (light ads get light review), version diffs (later rounds take about half the time), the marketer self-check (fewer rounds), and launch-date sorting (fewer misses).
 
+**Batch intake.** Campaigns arrive as several pieces (email, SMS, social). Marketers submit up to 25 at once, typed or from a CSV, entering product, source, partner and launch date once. Each ad remains its own submission with its own pre-screen, route, reviewer and decision: one problem ad doesn't hold up the rest, and the fast lane still applies per ad. The batch goes in all-or-nothing (`submit_batch`), so a half-submitted campaign can't happen.
+
 ## 2. Routing and the fast lane
 
 `assessRisk()` (`src/lib/prescreen/routing.ts`) scores content flags plus context factors adapted from FINRA Regulatory Notice 26-14: product, affiliate source, rates stated, channel, submitter track record, recent issues. **≥ 60 → senior, 25–59 → standard, < 25 → fast lane.** Reviewers see the breakdown.

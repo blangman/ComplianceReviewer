@@ -224,6 +224,16 @@ function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
       <LaunchBadge key="due" dueAt={s.due_at} status={s.status} route={s.route} now={now} />,
     ],
     ["Reviewer", s.assignee?.name ?? "Unassigned"],
+    ...(s.batch
+      ? ([
+          [
+            "Batch",
+            <Link key="batch" href={`/batches/${s.batch.id}`} className="hover:underline">
+              {s.batch.name}
+            </Link>,
+          ],
+        ] as [string, React.ReactNode][])
+      : []),
     ["Version", `v${s.current_version}`],
   ];
   return (

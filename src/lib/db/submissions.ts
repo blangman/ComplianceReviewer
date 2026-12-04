@@ -31,6 +31,8 @@ export interface SubmissionRow {
   created_at: string;
   updated_at: string;
   partner: { id: string; name: string } | null;
+  batch_id: string | null;
+  batch: { id: string; name: string } | null;
   submitter: PersonRef;
   assignee: PersonRef | null;
 }
@@ -78,8 +80,9 @@ export interface PartnerRow {
 const SUBMISSION_SELECT = `
   id, title, product, channel, source, partner_id, submitter_id, assignee_id, status, route,
   risk_score, current_version, approval_code, launch_date, due_at, created_at, updated_at,
-  qa_sampled, llm_status,
+  qa_sampled, llm_status, batch_id,
   partner:partners(id, name),
+  batch:submission_batches(id, name),
   submitter:app_users!submissions_submitter_id_fkey(id, name),
   assignee:app_users!submissions_assignee_id_fkey(id, name)
 `;
@@ -199,6 +202,53 @@ export async function submitAd(s: NewSubmission): Promise<string> {
     p_content: s.content,
   });
   return rows[0].new_submission_id;
+}
+
+export interface NewBatch {
+  name: string;
+  product: Product;
+  source: Source;
+  partnerId: string | null;
+  launchDate: string;
+  ads: { title: string; channel: Channel; content: string }[];
+  submitterId: string;
+}
+
+/** All or nothing: one invalid ad and none is submitted (the error names the ad). */
+export async function submitBatch(b: NewBatch): Promise<string> {
+  const rows = await call<{ batch_id: string; submission_ids: string[] }[]>("submit_batch", {
+    p_submitter_id: b.submitterId,
+    p_name: b.name,
+    p_product: b.product,
+    p_source: b.source,
+    p_partner_id: b.partnerId,
+    p_launch_date: b.launchDate,
+    p_ads: b.ads,
+  });
+  return rows[0].batch_id;
+}
+
+export interface BatchDetail {
+  batch: { id: string; name: string; submitter_id: string; created_at: string };
+  submissions: SubmissionRow[];
+}
+
+export async function getBatch(id: string): Promise<BatchDetail | null> {
+  const b = await db()
+    .from("submission_batches")
+    .select("id, name, submitter_id, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (b.error) throw new Error(b.error.message);
+  if (!b.data) return null;
+  const rows = must(
+    await db()
+      .from("submissions")
+      .select(SUBMISSION_SELECT)
+      .eq("batch_id", id)
+      .order("batch_position"),
+  ) as unknown as SubmissionRow[];
+  return { batch: b.data, submissions: rows };
 }
 
 /** Opens a review session (reviewer time is measured from here) and assigns the reviewer. */

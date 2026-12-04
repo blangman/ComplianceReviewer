@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPartners } from "@/lib/db/submissions";
@@ -15,6 +16,12 @@ export default function SubmitPage() {
         <p className="text-muted-foreground text-sm">
           Paste the final copy exactly as it will run, including disclosures and footers. Reviewers
           approve the words you submit, so anything added later needs a new review.
+        </p>
+        <p className="mt-2 text-sm">
+          Several ads for one campaign?{" "}
+          <Link href="/submit/batch" className="font-medium underline-offset-4 hover:underline">
+            Submit them as a batch
+          </Link>
         </p>
       </div>
       <Suspense fallback={<Skeleton className="h-[560px] w-full rounded-xl" />}>

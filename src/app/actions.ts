@@ -7,6 +7,7 @@ import { z } from "zod";
 import * as subs from "@/lib/db/submissions";
 import * as auth from "@/lib/db/auth";
 import { canReview, canSubmit, homeFor } from "@/lib/roles";
+import { MAX_BATCH } from "@/lib/batch";
 import { CHANNELS, PRODUCTS, SOURCES } from "@/lib/prescreen/types";
 import { currentUser, SESSION_COOKIE } from "@/lib/session";
 
@@ -196,6 +197,71 @@ export async function submitAd(_prev: FormState, formData: FormData): Promise<Fo
   }
   revalidatePath("/queue");
   redirect(`/submissions/${id}?created=1`);
+}
+
+// ---------- Submit a batch
+
+const BatchAdSchema = z.object({
+  title: z.string().trim().min(3, "Give the ad a short title").max(120),
+  channel: z.enum(CHANNELS, { error: "Pick a channel" }),
+  content: z
+    .string()
+    .trim()
+    .min(20, "Paste the full ad copy (at least 20 characters)")
+    .max(MAX_CONTENT, `Keep it under ${MAX_CONTENT.toLocaleString()} characters`),
+});
+
+const BatchSchema = z
+  .object({
+    name: z.string().trim().min(3, "Name the batch (e.g. the campaign)").max(120),
+    product: z.enum(PRODUCTS, { error: "Pick a product" }),
+    source: z.enum(SOURCES, { error: "Pick a source" }),
+    partnerId: z.preprocess(blankToNull, z.uuid().nullable()),
+    launchDate: z.iso.date({ error: "Pick the launch date" }),
+    ads: z
+      .array(BatchAdSchema)
+      .min(1, "Add at least one ad")
+      .max(MAX_BATCH, `A batch holds up to ${MAX_BATCH} ads`),
+  })
+  .refine((v) => v.source !== "affiliate" || v.partnerId, {
+    path: ["partnerId"],
+    message: "Affiliate ads need a partner",
+  });
+
+/** Field errors keyed by path: "name", "ads", "ads.2.content". */
+function pathErrors(err: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of err.issues) out[issue.path.join(".") || "form"] ??= issue.message;
+  return out;
+}
+
+export async function submitBatch(_prev: FormState, formData: FormData): Promise<FormState> {
+  const me = await currentUser();
+  if (!canSubmit(me.role)) return { error: "Only marketers submit ads." };
+  let ads: unknown;
+  try {
+    ads = JSON.parse(String(formData.get("ads") ?? "[]"));
+  } catch {
+    return { error: "Couldn't read the ads. Reload the page and try again." };
+  }
+  const parsed = BatchSchema.safeParse({ ...Object.fromEntries(formData), ads });
+  if (!parsed.success) {
+    return { fieldErrors: pathErrors(parsed.error), error: "Fix the highlighted fields." };
+  }
+  const v = parsed.data;
+  let batchId: string;
+  try {
+    batchId = await subs.submitBatch({
+      ...v,
+      partnerId: v.source === "affiliate" ? v.partnerId : null,
+      submitterId: me.id,
+    });
+  } catch (e) {
+    return failure(e, "submit the batch");
+  }
+  revalidatePath("/queue");
+  revalidatePath("/submissions");
+  redirect(`/batches/${batchId}?created=1`);
 }
 
 // ---------- Review

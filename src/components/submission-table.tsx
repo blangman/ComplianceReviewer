@@ -52,6 +52,7 @@ export function SubmissionTable({
                 </Link>
                 <div className="text-muted-foreground text-xs">
                   {s.submitter.name}
+                  {s.batch && ` · ${s.batch.name}`}
                   {s.current_version > 1 && ` · v${s.current_version}`}
                   {s.assignee && ` · with ${s.assignee.name}`}
                 </div>
