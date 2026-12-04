@@ -191,7 +191,9 @@ export interface NewSubmission {
 }
 
 /** Returns the new submission and version ids. The database computes the due date. */
-export async function submitAd(s: NewSubmission): Promise<{ submissionId: string; versionId: string }> {
+export async function submitAd(
+  s: NewSubmission,
+): Promise<{ submissionId: string; versionId: string }> {
   const rows = await call<{ new_submission_id: string; new_version_id: string }[]>("submit_ad", {
     p_submitter_id: s.submitterId,
     p_title: s.title,
@@ -216,7 +218,9 @@ export interface NewBatch {
 }
 
 /** All or nothing: one invalid ad and none is submitted (the error names the ad). */
-export async function submitBatch(b: NewBatch): Promise<{ batchId: string; submissionIds: string[] }> {
+export async function submitBatch(
+  b: NewBatch,
+): Promise<{ batchId: string; submissionIds: string[] }> {
   const rows = await call<{ batch_id: string; submission_ids: string[] }[]>("submit_batch", {
     p_submitter_id: b.submitterId,
     p_name: b.name,

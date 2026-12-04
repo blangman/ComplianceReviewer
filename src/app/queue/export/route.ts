@@ -15,7 +15,12 @@ import { optionalUser } from "@/lib/session";
 import { assessLaunchRisk, compareQueueItems } from "@/lib/workflow/launch-risk";
 import { parseQueueFilters } from "@/lib/workflow/queue-filters";
 
-const LAUNCH_LABEL = { overdue: "Overdue", at_risk: "At risk", on_track: "On track", done: "Decided" };
+const LAUNCH_LABEL = {
+  overdue: "Overdue",
+  at_risk: "At risk",
+  on_track: "On track",
+  done: "Decided",
+};
 
 /** The review queue as CSV, with the same filters, visibility and order as the page. */
 export async function GET(request: NextRequest) {

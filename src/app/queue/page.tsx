@@ -11,7 +11,6 @@ import { PRODUCTS } from "@/lib/prescreen/types";
 
 export const metadata = { title: "Review queue · ClearPath Review" };
 
-
 type Search = Record<string, string | string[] | undefined>;
 
 export default function QueuePage({ searchParams }: PageProps<"/queue">) {
