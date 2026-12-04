@@ -16,23 +16,13 @@ Throughput ≈ reviewer capacity ÷ (reviewer minutes per round × rounds per ad
 | On-time rate             | Share decided before the due time derived from the launch date                               |
 | Ads per reviewer-week    | 25 focused hours ÷ reviewer minutes per ad                                                   |
 
-### Before and after
+### Baseline, and why there's no before-and-after number
 
-The "before" is the Excel-and-email process (`src/lib/metrics/baseline.ts`): one figure from an industry survey, the rest stated assumptions a compliance lead would replace with their own. The "after" is **8 weeks of simulated operation** (`scripts/simulate-history.ts` → `supabase/simulated_history.sql`, deterministic, 180 ads, every row marked `is_simulated`) under conservative assumptions: calendar-hour queue waits that include nights and weekends, overnight marketer turnaround, and tight launch dates for some ads. Neither side is measured, and the UI says so.
+The Excel-and-email baseline (`src/lib/metrics/baseline.ts`) is one industry-survey figure (4.5 days to a decision) plus stated assumptions a compliance lead would replace with their own. The metrics page shows it next to live demo activity, as a reference only.
 
-|                                | Excel and email (baseline) | ClearPath Review (simulated) |
-| ------------------------------ | -------------------------- | ---------------------------- |
-| Time to decision               | 4.5 days (survey)          | 1.5 days average, 1.0 median |
-| Time in queue                  | ~40 h (assumption)         | ~19 h                        |
-| Rounds per ad                  | 2.4                        | 1.4                          |
-| Reviewer minutes per ad        | 38                         | 15.5                         |
-| First-pass approval            | 35%                        | 63%                          |
-| Decided before launch deadline | 70%                        | 94%                          |
-| Ads per reviewer-week          | ~39                        | ~97                          |
+An earlier version showed a simulated "after" column (8 weeks, `scripts/simulate-history.ts`). It was removed from the headline: its assumed first-pass and round counts credited features that aren't built (the marketer self-check), so it overstated what this build delivers. The simulated rows remain in the database only for the per-queue breakdown and the QA escape rate, each labeled "simulated".
 
-By queue (simulated): fast lane 9 h to decision and 5 min of reviewer time; standard 38 h and 14 min; senior 62 h and 27 min. Senior reviewers spend their time where the risk is.
-
-Where the gains come from: structured intake (no chasing missing details), the pre-screen (reviewers start from a marked-up ad), routing by risk (light ads get light review), version diffs (later rounds take about half the time), the marketer self-check (fewer rounds), and launch-date sorting (fewer misses).
+Where the time should come from, using only what's built: structured intake (no chasing missing details), the pre-screen (reviewers start from a marked-up ad), word-level diffs on resubmission (later rounds check only the edits), routing by risk (light ads get light review) and launch-date sorting (fewer misses). The marketer self-check, which would cut rounds, is on the roadmap.
 
 **Batch intake.** Campaigns arrive as several pieces (email, SMS, social). Marketers submit up to 25 at once, typed or from a CSV, entering product, source, partner and launch date once. Each ad remains its own submission with its own pre-screen, route, reviewer and decision: one problem ad doesn't hold up the rest, and the fast lane still applies per ad. The batch goes in all-or-nothing (`submit_batch`), so a half-submitted campaign can't happen.
 

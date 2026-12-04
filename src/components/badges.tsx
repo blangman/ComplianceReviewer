@@ -81,7 +81,7 @@ export function LaunchBadge({
     done: "",
   };
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
       {showDate && (
         <span className={cn(risk.status === "overdue" && "font-medium text-red-700")}>
           {formatDue(dueAt)}

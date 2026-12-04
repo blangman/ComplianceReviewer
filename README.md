@@ -31,29 +31,19 @@ To switch accounts, use a private window or sign out. You can also create your o
    `Guaranteed approval — personal loans at rates from 5.99%. No credit check, money in minutes!`
 2. **Pre-screen.** Open the submission. The exact words are highlighted, and each flag says which rule it breaks and suggests a fix. Here that's a guarantee, a rate below the product sheet and not stated as an APR, a credit-check claim and an instant-funding claim. Open **Why the senior queue** to see how the risk score adds up.
 3. **Review (Priya).** High-severity flags force the senior queue. Start the review, then accept or dismiss each flag; a dismissal needs a reason. The page won't let you approve while flags are open or accepted. Request changes.
-4. **Resubmit (Maya).** Fix the copy. The new version is pre-screened again and goes back to the queue.
-5. **Measure.** **Metrics** compares the new workflow with the old one, and **QA sample** (Priya) shows the senior second look on fast-lane approvals.
+4. **Resubmit (Maya).** Fix the copy. The new version is pre-screened again and goes back to the queue, where the reviewer sees a word-level diff against version 1.
+5. **Measure.** **Metrics** shows time to decision, reviewer time and rounds from live use. **QA sample** (Priya) shows the senior second look on fast-lane approvals.
 
-## Throughput: before and after
+## Throughput
 
-|                                | Excel and email (baseline) | ClearPath Review (simulated) |
-| ------------------------------ | -------------------------- | ---------------------------- |
-| Time to decision               | 4.5 days                   | 1.5 days (median 1.0)        |
-| Reviewer minutes per ad        | 38                         | 15.5                         |
-| Review rounds per ad           | 2.4                        | 1.4                          |
-| Approved on first pass         | 35%                        | 63%                          |
-| Decided before launch deadline | 70%                        | 94%                          |
-| Ads per reviewer-week          | ~39                        | ~97                          |
+The **Metrics** page tracks what decides throughput: time to decision, time in queue, review rounds, reviewer minutes per ad, first-pass approval and decisions made before the launch deadline. It shows them from live use of this deployment, next to the Excel-and-email baseline as a reference: one industry-survey figure (4.5 days to a decision) plus stated assumptions, in `src/lib/metrics/baseline.ts`.
 
-**Neither column is measured.**
+There is **no before-and-after claim**. Measuring one needs real reviewers working real volume.
 
-- **Baseline:** the 4.5 days comes from an industry survey. The other baseline figures are stated assumptions (`src/lib/metrics/baseline.ts`).
-- **ClearPath Review:** 8 weeks of simulated operation under conservative assumptions (`scripts/simulate-history.ts`).
-- **Live activity:** the metrics page shows real demo activity separately from the simulation.
-
-Where the time comes from:
+Where the time should come from, using only what's built:
 
 - Reviewers start from flagged words instead of a blank read.
+- Resubmissions show a word-level diff, so a later round checks only the edits.
 - Low-risk ads take the fast lane: still a human approval, with 1 in 10 re-checked by a senior reviewer.
 - Senior time goes only where the risk is.
 - The queue is ordered by launch deadline.
@@ -103,7 +93,7 @@ This build reviews **ad text only**. Not built yet:
 - Monitoring ads after they're published
 - A self-check for marketers before they submit
 - A library of approved claims
-- A diff between ad versions and an evidence-pack export
+- An evidence-pack export
 - Editing rules in the app, with approval and an automatic eval run (the **Rules** page is read only)
 - Auto-clear with sampled QA (designed in DESIGN.md section 2, off by default)
 

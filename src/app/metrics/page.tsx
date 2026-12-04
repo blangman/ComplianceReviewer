@@ -11,12 +11,10 @@ import {
   formatHours,
   formatRate,
   summarize,
-  weeklyCycle,
   type Summary,
 } from "@/lib/metrics/summary";
 import { ROUTE_LABEL } from "@/lib/labels";
 import { currentUser } from "@/lib/session";
-import { TrendChart } from "./trend-chart";
 
 export const metadata = { title: "Throughput · ClearPath Review" };
 
@@ -28,13 +26,13 @@ export default function MetricsPage() {
       <div className="flex max-w-3xl flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Throughput</h1>
         <p className="text-muted-foreground text-sm leading-6">
-          How fast ads get a decision, and how much reviewer time each one takes, compared with the
-          Excel-and-email process.{" "}
+          How fast ads get a decision and how much reviewer time each one takes, from activity on
+          this deployment. The Excel-and-email baseline is shown for reference only:{" "}
           <strong className="text-foreground">
-            None of these numbers are measured at a real company:
-          </strong>{" "}
-          the baseline is an industry survey plus stated assumptions, and the new workflow is 8
-          weeks of simulated operation. Live demo activity is shown separately and never mixed in.
+            an industry survey plus stated assumptions, not measured
+          </strong>
+          . The queue breakdown and the escape rate below are labeled where they come from a
+          simulation.
         </p>
       </div>
       <Suspense fallback={<Skeleton className="h-[900px] w-full rounded-xl" />}>
@@ -82,93 +80,29 @@ async function Metrics() {
   const [rows, qa] = await Promise.all([getMetricRows(), getQaTallies()]);
   const simRows = rows.filter((r) => r.is_simulated);
   const liveRows = rows.filter((r) => !r.is_simulated);
-  const sim = summarize(simRows);
   const live = summarize(liveRows);
   const routes = byRoute(simRows);
-  const trend = weeklyCycle(simRows);
   const simQa = qa.find((q) => q.simulated)!;
   const liveQa = qa.find((q) => !q.simulated)!;
   const liveComparable = live.decided >= LIVE_MIN_DECIDED;
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Headline tiles: simulated vs baseline */}
+      {/* Live demo next to the baseline */}
       <section className="flex flex-col gap-3">
         <SectionHead
-          title="New workflow vs Excel and email"
-          tag="Simulated · 8 weeks"
-          note={`${sim.decided} simulated ads, every one decided. Each tile compares with the baseline below it.`}
-        />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {ROWS.map((r) => {
-            const b = baseline(r.key);
-            const v = r.pick(sim);
-            const change = v === null ? null : (v - b.value) / b.value;
-            const better = change !== null && (r.lowerIsBetter ? change < 0 : change > 0);
-            return (
-              <div key={r.key} className="bg-background flex flex-col gap-1 rounded-xl border p-4">
-                <span className="text-muted-foreground text-xs">{b.label}</span>
-                <span className="text-2xl font-semibold tracking-tight">{fmt(b.unit, v)}</span>
-                {r.key === "cycle_hours" && sim.cycleHoursMedian !== null && (
-                  <span className="text-muted-foreground text-xs">
-                    median {formatHours(sim.cycleHoursMedian)}
-                  </span>
-                )}
-                <span className="mt-auto pt-2 text-xs">
-                  {change !== null && (
-                    <span
-                      className={
-                        better ? "font-medium text-emerald-700" : "font-medium text-red-700"
-                      }
-                    >
-                      {change < 0 ? "↓" : "↑"} {Math.abs(Math.round(change * 100))}%{" "}
-                    </span>
-                  )}
-                  <span className="text-muted-foreground">
-                    vs {fmt(b.unit, b.value)} ({SOURCE_TAG[b.source].toLowerCase()})
-                  </span>
-                </span>
-              </div>
-            );
-          })}
-          <div className="text-muted-foreground flex items-center rounded-xl border border-dashed p-4 text-xs leading-5">
-            Ads per reviewer-week = 25 focused review hours ÷ reviewer minutes per ad.
-          </div>
-        </div>
-      </section>
-
-      {/* Trend */}
-      <section className="flex flex-col gap-3">
-        <SectionHead
-          title="Median time to decision, by week submitted"
-          tag="Simulated"
-          note="Each point is the ads submitted that week; the gray line is the Excel-and-email baseline. The simulation has no trend built in, so week-to-week movement is noise from about 20 ads a week. With real use, this is where improvement (or drift) would show."
-        />
-        <div className="bg-background rounded-xl border p-5">
-          <TrendChart
-            points={trend}
-            baselineHours={baseline("cycle_hours").value}
-            baselineLabel="Excel and email"
-          />
-        </div>
-      </section>
-
-      {/* Full comparison table */}
-      <section className="flex flex-col gap-3">
-        <SectionHead
-          title="Before and after, with sources"
-          note="Three separate series. Live demo numbers come from people using this deployment."
+          title="Live demo, with the Excel-and-email baseline for reference"
+          note="Live numbers come from people using this deployment. The baseline is what a compliance lead would replace with their own figures; it is not a measured before-and-after."
         />
         <div className="bg-background overflow-x-auto rounded-xl border">
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground border-b text-xs">
               <tr>
                 <th className="px-4 py-2.5 font-normal">Metric</th>
-                <th className="px-4 py-2.5 font-normal">Excel and email (baseline)</th>
-                <th className="px-4 py-2.5 font-normal">ClearPath Review (simulated)</th>
                 <th className="px-4 py-2.5 font-normal">
                   Live demo ({live.decided} decided of {live.ads})
                 </th>
+                <th className="px-4 py-2.5 font-normal">Excel and email (reference)</th>
               </tr>
             </thead>
             <tbody>
@@ -177,15 +111,14 @@ async function Metrics() {
                 return (
                   <tr key={r.key} className="border-b align-top last:border-b-0">
                     <td className="px-4 py-2.5">{b.label}</td>
+                    <td className={`px-4 py-2.5 ${liveComparable ? "" : "text-muted-foreground"}`}>
+                      {fmt(b.unit, r.pick(live))}
+                    </td>
                     <td className="px-4 py-2.5">
                       {fmt(b.unit, b.value)}{" "}
                       <span className="text-muted-foreground text-xs" title={b.note}>
                         · {SOURCE_TAG[b.source]}
                       </span>
-                    </td>
-                    <td className="px-4 py-2.5">{fmt(b.unit, r.pick(sim))}</td>
-                    <td className={`px-4 py-2.5 ${liveComparable ? "" : "text-muted-foreground"}`}>
-                      {fmt(b.unit, r.pick(live))}
                     </td>
                   </tr>
                 );
@@ -206,12 +139,14 @@ async function Metrics() {
         </details>
         {!liveComparable && (
           <p className="text-muted-foreground text-xs">
-            Live demo: only {live.decided} decided ads so far, too few to compare (shown in gray
-            until there are {LIVE_MIN_DECIDED}). Demo reviews take seconds, so reviewer time and capacity
-            aren&apos;t meaningful yet, and live ads aren&apos;t routed to queues until the pre-screen
-            is built.
+            Only {live.decided} decided ads so far, too few to read anything into (shown in gray
+            until there are {LIVE_MIN_DECIDED}). Demo reviews take seconds, so reviewer time and
+            capacity aren&apos;t meaningful yet.
           </p>
         )}
+        <p className="text-muted-foreground text-xs">
+          Ads per reviewer-week = 25 focused review hours ÷ reviewer minutes per ad.
+        </p>
       </section>
 
       {/* By queue */}
@@ -219,7 +154,7 @@ async function Metrics() {
         <SectionHead
           title="By queue"
           tag="Simulated"
-          note="Risk-based routing: light ads get a light review, senior reviewers spend their time where the risk is."
+          note={`How risk-based routing splits the work, from ${simRows.length} simulated ads (8 weeks, stated assumptions). It shows the shape of the queues, not a measured result.`}
         />
         <div className="bg-background overflow-x-auto rounded-xl border">
           <table className="w-full text-left text-sm">

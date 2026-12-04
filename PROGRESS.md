@@ -45,16 +45,22 @@
 - QA migration applied to Supabase with `npm run db:setup` (2026-12-04). Test ads on the live site: 3 open ones rejected as test data through the workflow (the append-only log means they can't be deleted)
 - README rewritten (2026-12-04): tour, safeguards, what's not built; RESEARCH.md marks the library, self-check and evidence pack as roadmap
 
+- Final fixes (2026-12-04), from the live demo check (8/8 steps passed, no console errors):
+  - Word-level diff on resubmission (`src/lib/workflow/diff.ts` + tests; short shared fragments fold into the edit so rewrites read as one removed and one added block), shown above the pre-screen
+  - "On track" badge no longer clipped in the submission details
+  - Removed the simulated before/after headline (Metrics tiles, trend chart, simulated column; README and DESIGN.md tables): its assumptions credited the unbuilt marketer self-check. Metrics now leads with live demo numbers next to the baseline as a reference; per-queue and escape-rate figures stay, labeled simulated
+
 ## In progress
 
 - None
 
 ## Next
 
-- Final check of the live site
+- Re-run the live check after deploy; reset the Supabase DB password
 
 ## Decisions
 
+- No before/after throughput claim (2026-12-04): the simulated "after" assumed features not built; shown live numbers + baseline reference instead
 - Reviewer-first product; marketer self-check is the "fewer rounds" lever (L4)
 - AI flags, humans decide; fast lane still needs a human click (post-use sampling is a stretch admin policy). 2026-12-04: auto-clearing 90% of ads was considered and dropped: only 20–40% of eval ads come back flag-free, and one of those is a high-severity Reg B miss
 - Risk-factor routing modeled on FINRA Regulatory Notice 26-14 factors, adapted for a consumer lender

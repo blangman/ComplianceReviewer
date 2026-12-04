@@ -23,6 +23,7 @@ import { canReview } from "@/lib/roles";
 import { currentUser, type SessionUser } from "@/lib/session";
 import { CommentForm, DecisionForm, ResubmitForm, StartReviewButton } from "./forms";
 import { HighlightedCopy, PrescreenPanel } from "./prescreen-panel";
+import { VersionDiff } from "./version-diff";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -104,6 +105,8 @@ async function Detail({
             </header>
             <HighlightedCopy content={current?.content ?? ""} flags={flags} />
           </section>
+
+          {current && versions[1] && <VersionDiff before={versions[1]} after={current} />}
 
           <PrescreenPanel submission={s} flags={flags} canDecide={canDecide} llmRun={llmRun} />
 
@@ -256,7 +259,7 @@ function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
       {items.map(([k, v]) => (
         <div key={k} className="min-w-0">
           <dt className="text-muted-foreground text-xs">{k}</dt>
-          <dd className="truncate">{v}</dd>
+          <dd className={typeof v === "string" ? "truncate" : undefined}>{v}</dd>
         </div>
       ))}
     </dl>
