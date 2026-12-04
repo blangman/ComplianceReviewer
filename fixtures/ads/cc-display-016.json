@@ -21,7 +21,11 @@
     {
       "ruleId": "UDAAP-SUPERLATIVE",
       "quoteHint": "Lowest rates of any card"
+    },
+    {
+      "ruleId": "AFF-STALE-TERMS",
+      "quoteHint": "0% APR on purchases for 15 months"
     }
   ],
-  "notes": "No sponsorship disclosure; promo rate missing 'intro' and go-to APR; cost terms without the full card disclosures; superlative."
+  "notes": "No sponsorship disclosure; promo rate missing 'intro' and go-to APR; cost terms without the full card disclosures; superlative. AFF-STALE-TERMS added 2026-12-04: affiliate quotes the intro APR with no as-of date (rules.md: rates without an as-of date)."
 }

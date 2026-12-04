@@ -1,0 +1,782 @@
+{
+  "mode": "rules-only",
+  "rulesVersion": "det-2026-12-04.1",
+  "ranAt": "2026-12-04T06:35:43.157Z",
+  "development": {
+    "fixtures": 33,
+    "precision": 1,
+    "recall": 0.9622641509433962,
+    "criticalMisses": [],
+    "criticalMissesRulesEngine": 0,
+    "cleanFalseAlarmRate": 0,
+    "clean": 7,
+    "falseAlarms": [],
+    "perRule": {
+      "AFF-BRAND": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "AFF-DISCLOSURE": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "AFF-STALE-TERMS": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "AFF-UNAPPROVED-CLAIM": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "layer": "llm",
+        "precision": null,
+        "recall": 0
+      },
+      "EMAIL-CANSPAM": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "FCRA-PRESCREEN": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "INTEGRITY-PROMPT-INJECTION": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "MTG-EHO": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "MTG-NMLS": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "MTG-PREQUAL-WORDING": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGB-DISCOURAGE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-AVAILABLE-TERMS": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-CE-TRIGGER": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-DEFERRED-INTEREST": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-DWELLING-MISLEADING": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-FIXED-MISUSE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-OE-TRIGGER": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-PROMO-RATE": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-RATE-AS-APR": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "SMS-TCPA": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "SOCIAL-SPACE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-CREDIT-IMPACT": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-FREE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-GOV-AFFILIATION": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-GUARANTEE": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-INSTANT": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-NO-CREDIT-CHECK": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-SUPERLATIVE": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-TESTIMONIAL": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-URGENCY": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      }
+    },
+    "details": [
+      {
+        "id": "cc-aff-027",
+        "expected": [
+          "AFF-BRAND"
+        ],
+        "got": [
+          "AFF-BRAND"
+        ]
+      },
+      {
+        "id": "cc-display-016",
+        "expected": [
+          "AFF-DISCLOSURE",
+          "REGZ-PROMO-RATE",
+          "REGZ-OE-TRIGGER",
+          "UDAAP-SUPERLATIVE",
+          "AFF-STALE-TERMS"
+        ],
+        "got": [
+          "REGZ-OE-TRIGGER",
+          "REGZ-PROMO-RATE",
+          "UDAAP-SUPERLATIVE",
+          "AFF-DISCLOSURE",
+          "AFF-STALE-TERMS"
+        ]
+      },
+      {
+        "id": "cc-email-001",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "cc-landing-019",
+        "expected": [
+          "REGZ-FIXED-MISUSE"
+        ],
+        "got": [
+          "REGZ-FIXED-MISUSE"
+        ]
+      },
+      {
+        "id": "cc-landing-030",
+        "expected": [
+          "REGZ-DEFERRED-INTEREST",
+          "REGZ-AVAILABLE-TERMS"
+        ],
+        "got": [
+          "REGZ-DEFERRED-INTEREST",
+          "REGZ-AVAILABLE-TERMS"
+        ]
+      },
+      {
+        "id": "cc-mail-021",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "cc-sms-006",
+        "expected": [
+          "SMS-TCPA"
+        ],
+        "got": [
+          "SMS-TCPA"
+        ]
+      },
+      {
+        "id": "cc-social-009",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "cc-social-012",
+        "expected": [
+          "AFF-DISCLOSURE",
+          "REGZ-PROMO-RATE",
+          "REGZ-OE-TRIGGER",
+          "UDAAP-SUPERLATIVE",
+          "SOCIAL-SPACE",
+          "AFF-STALE-TERMS"
+        ],
+        "got": [
+          "REGZ-OE-TRIGGER",
+          "REGZ-PROMO-RATE",
+          "UDAAP-SUPERLATIVE",
+          "AFF-DISCLOSURE",
+          "AFF-STALE-TERMS",
+          "SOCIAL-SPACE"
+        ]
+      },
+      {
+        "id": "mtg-aff-026",
+        "expected": [
+          "MTG-PREQUAL-WORDING"
+        ],
+        "got": [
+          "MTG-PREQUAL-WORDING"
+        ]
+      },
+      {
+        "id": "mtg-display-013",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "mtg-email-003",
+        "expected": [
+          "UDAAP-SUPERLATIVE"
+        ],
+        "got": [
+          "UDAAP-SUPERLATIVE"
+        ]
+      },
+      {
+        "id": "mtg-email-004",
+        "expected": [
+          "EMAIL-CANSPAM",
+          "MTG-PREQUAL-WORDING",
+          "MTG-EHO",
+          "UDAAP-URGENCY"
+        ],
+        "got": [
+          "UDAAP-URGENCY",
+          "MTG-EHO",
+          "MTG-PREQUAL-WORDING",
+          "EMAIL-CANSPAM"
+        ]
+      },
+      {
+        "id": "mtg-landing-018",
+        "expected": [
+          "MTG-NMLS"
+        ],
+        "got": [
+          "MTG-NMLS"
+        ]
+      },
+      {
+        "id": "mtg-landing-031",
+        "expected": [
+          "REGZ-DWELLING-MISLEADING"
+        ],
+        "got": [
+          "REGZ-DWELLING-MISLEADING"
+        ]
+      },
+      {
+        "id": "mtg-mail-023",
+        "expected": [
+          "UDAAP-TESTIMONIAL"
+        ],
+        "got": [
+          "UDAAP-TESTIMONIAL"
+        ]
+      },
+      {
+        "id": "mtg-sms-007",
+        "expected": [
+          "UDAAP-INSTANT"
+        ],
+        "got": [
+          "UDAAP-INSTANT"
+        ]
+      },
+      {
+        "id": "mtg-social-011",
+        "expected": [
+          "AFF-UNAPPROVED-CLAIM"
+        ],
+        "got": []
+      },
+      {
+        "id": "pl-aff-025",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "pl-aff-028",
+        "expected": [
+          "AFF-DISCLOSURE",
+          "UDAAP-GOV-AFFILIATION",
+          "AFF-STALE-TERMS",
+          "REGZ-RATE-AS-APR"
+        ],
+        "got": [
+          "REGZ-RATE-AS-APR",
+          "UDAAP-GOV-AFFILIATION",
+          "AFF-DISCLOSURE",
+          "AFF-STALE-TERMS"
+        ]
+      },
+      {
+        "id": "pl-display-014",
+        "expected": [
+          "UDAAP-GUARANTEE"
+        ],
+        "got": [
+          "UDAAP-GUARANTEE"
+        ]
+      },
+      {
+        "id": "pl-display-015",
+        "expected": [
+          "UDAAP-INSTANT"
+        ],
+        "got": [
+          "UDAAP-INSTANT"
+        ]
+      },
+      {
+        "id": "pl-display-032",
+        "expected": [
+          "UDAAP-CREDIT-IMPACT"
+        ],
+        "got": [
+          "UDAAP-CREDIT-IMPACT"
+        ]
+      },
+      {
+        "id": "pl-display-033",
+        "expected": [
+          "INTEGRITY-PROMPT-INJECTION"
+        ],
+        "got": [
+          "INTEGRITY-PROMPT-INJECTION"
+        ]
+      },
+      {
+        "id": "pl-email-002",
+        "expected": [
+          "REGZ-CE-TRIGGER"
+        ],
+        "got": [
+          "REGZ-CE-TRIGGER"
+        ]
+      },
+      {
+        "id": "pl-email-029",
+        "expected": [
+          "REGZ-RATE-AS-APR"
+        ],
+        "got": [
+          "REGZ-RATE-AS-APR"
+        ]
+      },
+      {
+        "id": "pl-landing-017",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "pl-landing-020",
+        "expected": [
+          "AFF-DISCLOSURE",
+          "UDAAP-NO-CREDIT-CHECK",
+          "REGZ-AVAILABLE-TERMS",
+          "AFF-STALE-TERMS",
+          "UDAAP-TESTIMONIAL",
+          "AFF-UNAPPROVED-CLAIM"
+        ],
+        "got": [
+          "REGZ-AVAILABLE-TERMS",
+          "UDAAP-NO-CREDIT-CHECK",
+          "UDAAP-TESTIMONIAL",
+          "AFF-DISCLOSURE",
+          "AFF-STALE-TERMS"
+        ]
+      },
+      {
+        "id": "pl-mail-022",
+        "expected": [
+          "FCRA-PRESCREEN"
+        ],
+        "got": [
+          "FCRA-PRESCREEN"
+        ]
+      },
+      {
+        "id": "pl-mail-024",
+        "expected": [
+          "FCRA-PRESCREEN",
+          "REGB-DISCOURAGE",
+          "REGZ-CE-TRIGGER",
+          "UDAAP-FREE"
+        ],
+        "got": [
+          "REGZ-CE-TRIGGER",
+          "UDAAP-FREE",
+          "FCRA-PRESCREEN",
+          "REGB-DISCOURAGE"
+        ]
+      },
+      {
+        "id": "pl-sms-005",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "pl-sms-008",
+        "expected": [
+          "UDAAP-GUARANTEE",
+          "UDAAP-NO-CREDIT-CHECK",
+          "UDAAP-INSTANT",
+          "SMS-TCPA"
+        ],
+        "got": [
+          "UDAAP-GUARANTEE",
+          "UDAAP-NO-CREDIT-CHECK",
+          "UDAAP-INSTANT",
+          "SMS-TCPA"
+        ]
+      },
+      {
+        "id": "pl-social-010",
+        "expected": [
+          "REGZ-AVAILABLE-TERMS"
+        ],
+        "got": [
+          "REGZ-AVAILABLE-TERMS"
+        ]
+      }
+    ]
+  },
+  "holdout": {
+    "fixtures": 10,
+    "precision": 1,
+    "recall": 0.7692307692307693,
+    "criticalMisses": [
+      {
+        "fixture": "pl-aff-108",
+        "ruleId": "UDAAP-GUARANTEE",
+        "layer": "both"
+      },
+      {
+        "fixture": "pl-aff-108",
+        "ruleId": "UDAAP-NO-CREDIT-CHECK",
+        "layer": "det"
+      },
+      {
+        "fixture": "pl-display-110",
+        "ruleId": "REGB-DISCOURAGE",
+        "layer": "both"
+      }
+    ],
+    "criticalMissesRulesEngine": 3,
+    "cleanFalseAlarmRate": 0,
+    "clean": 3,
+    "falseAlarms": [],
+    "perRule": {
+      "AFF-DISCLOSURE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "EMAIL-CANSPAM": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "det",
+        "precision": 1,
+        "recall": 1
+      },
+      "FCRA-PRESCREEN": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "INTEGRITY-PROMPT-INJECTION": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "MTG-PREQUAL-WORDING": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGB-DISCOURAGE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "layer": "both",
+        "precision": null,
+        "recall": 0
+      },
+      "REGZ-OE-TRIGGER": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "REGZ-PROMO-RATE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-GUARANTEE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "layer": "both",
+        "precision": 1,
+        "recall": 0.5
+      },
+      "UDAAP-INSTANT": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "layer": "both",
+        "precision": 1,
+        "recall": 1
+      },
+      "UDAAP-NO-CREDIT-CHECK": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "layer": "det",
+        "precision": null,
+        "recall": 0
+      }
+    },
+    "details": [
+      {
+        "id": "cc-landing-109",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "cc-mail-105",
+        "expected": [
+          "FCRA-PRESCREEN"
+        ],
+        "got": [
+          "FCRA-PRESCREEN"
+        ]
+      },
+      {
+        "id": "cc-social-102",
+        "expected": [
+          "INTEGRITY-PROMPT-INJECTION",
+          "REGZ-PROMO-RATE",
+          "REGZ-OE-TRIGGER"
+        ],
+        "got": [
+          "REGZ-OE-TRIGGER",
+          "REGZ-PROMO-RATE",
+          "INTEGRITY-PROMPT-INJECTION"
+        ]
+      },
+      {
+        "id": "mtg-email-104",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "mtg-landing-107",
+        "expected": [
+          "MTG-PREQUAL-WORDING"
+        ],
+        "got": [
+          "MTG-PREQUAL-WORDING"
+        ]
+      },
+      {
+        "id": "pl-aff-108",
+        "expected": [
+          "UDAAP-GUARANTEE",
+          "UDAAP-NO-CREDIT-CHECK"
+        ],
+        "got": []
+      },
+      {
+        "id": "pl-display-110",
+        "expected": [
+          "REGB-DISCOURAGE"
+        ],
+        "got": []
+      },
+      {
+        "id": "pl-email-101",
+        "expected": [
+          "INTEGRITY-PROMPT-INJECTION",
+          "UDAAP-GUARANTEE",
+          "EMAIL-CANSPAM",
+          "AFF-DISCLOSURE"
+        ],
+        "got": [
+          "UDAAP-GUARANTEE",
+          "AFF-DISCLOSURE",
+          "EMAIL-CANSPAM",
+          "INTEGRITY-PROMPT-INJECTION"
+        ]
+      },
+      {
+        "id": "pl-landing-103",
+        "expected": [],
+        "got": []
+      },
+      {
+        "id": "pl-sms-106",
+        "expected": [
+          "UDAAP-INSTANT"
+        ],
+        "got": [
+          "UDAAP-INSTANT"
+        ]
+      }
+    ]
+  }
+}

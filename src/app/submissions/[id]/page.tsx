@@ -10,6 +10,7 @@ import {
   StatusBadge,
 } from "@/components/badges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getFlags, type FlagRow } from "@/lib/db/prescreen";
 import { getSubmission, type AuditRow, type SubmissionDetail } from "@/lib/db/submissions";
 import {
   AUDIT_LABEL,
@@ -21,6 +22,7 @@ import {
 import { canReview } from "@/lib/roles";
 import { currentUser, type SessionUser } from "@/lib/session";
 import { CommentForm, DecisionForm, ResubmitForm, StartReviewButton } from "./forms";
+import { HighlightedCopy, PrescreenPanel } from "./prescreen-panel";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -45,7 +47,15 @@ async function Detail({
   if (!detail) notFound();
   const { submission: s, versions, decisions, comments, audit } = detail;
   const current = versions[0];
+  const flags = current ? await getFlags(current.id) : [];
   const now = new Date();
+  // Only the reviewer who has the ad open decides flags (the database checks this too).
+  const canDecide =
+    canReview(me.role) &&
+    s.status === "in_review" &&
+    s.assignee_id === me.id &&
+    s.submitter_id !== me.id &&
+    !(s.route === "senior" && me.role === "reviewer");
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,6 +76,9 @@ async function Detail({
       {sp.created && (
         <Banner tone="info">
           Submitted. It&apos;s in the review queue, due {s.due_at ? formatDue(s.due_at) : "soon"}.
+          {flags.length > 0
+            ? ` The pre-screen flagged ${flags.length} possible issue${flags.length === 1 ? "" : "s"} below; a reviewer decides each one.`
+            : " The pre-screen found nothing; a reviewer still reads it in full."}{" "}
           You&apos;ll see the decision and any comments here.
         </Banner>
       )}
@@ -87,10 +100,10 @@ async function Detail({
                 {current && `${current.author.name}, ${formatDateTime(current.created_at)}`}
               </span>
             </header>
-            <pre className="px-5 py-4 font-mono text-[13px] leading-6 break-words whitespace-pre-wrap">
-              {current?.content}
-            </pre>
+            <HighlightedCopy content={current?.content ?? ""} flags={flags} />
           </section>
+
+          <PrescreenPanel submission={s} flags={flags} canDecide={canDecide} />
 
           {versions.length > 1 && (
             <section className="bg-background rounded-xl border">
@@ -134,7 +147,7 @@ async function Detail({
         </div>
 
         <aside className="flex flex-col gap-6">
-          <ActionPanel detail={detail} me={me} />
+          <ActionPanel detail={detail} me={me} flags={flags} />
 
           {decisions.length > 0 && (
             <section className="bg-background rounded-xl border">
@@ -248,7 +261,15 @@ function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
   );
 }
 
-function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: SessionUser }) {
+function ActionPanel({
+  detail,
+  me,
+  flags,
+}: {
+  detail: SubmissionDetail;
+  me: SessionUser;
+  flags: FlagRow[];
+}) {
   const s = detail.submission;
   const current = detail.versions[0];
   const reviewable = s.status === "submitted" || s.status === "in_review";
@@ -271,7 +292,15 @@ function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: SessionUser
         <h2 className="border-b px-5 py-3 text-sm font-medium">Decision</h2>
         <div className="flex flex-col gap-4 px-5 py-4">
           {s.status === "in_review" && s.assignee_id === me.id ? (
-            <DecisionForm submissionId={s.id} versionId={current.id} />
+            <DecisionForm
+              submissionId={s.id}
+              versionId={current.id}
+              openFlags={flags.filter((f) => f.disposition === "open").length}
+              acceptedFlags={flags.filter((f) => f.disposition === "accepted").length}
+              acceptedHigh={
+                flags.filter((f) => f.disposition === "accepted" && f.severity === "high").length
+              }
+            />
           ) : (
             <StartReviewButton submissionId={s.id} assignee={s.assignee?.name ?? null} />
           )}

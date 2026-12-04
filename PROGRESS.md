@@ -31,14 +31,18 @@
 - Batch intake (2026-12-04): `/submit/batch` takes up to 25 ads with shared product, source, partner and launch date, typed in or imported from CSV (header-mapped columns, quoted multi-line copy, channel aliases, template download). `submit_batch()` is all-or-nothing and names the failing ad; each ad stays its own submission (own review, flags, decision); `/batches/[id]` shows status per ad; batch name shown in queues. Verified: `supabase/tests/batches.sql`, CSV unit tests, browser test (left the demo batch "Spring refresh campaign", 3 ads, in the queue)
 - Metrics page (2026-12-04): `/metrics` for every signed-in role. Seven headline tiles (simulated vs baseline, with each baseline figure's source), median-time-to-decision trend by submission week (SVG line, crosshair + keyboard, table view, baseline reference line), three-column before/after table (baseline · simulated · live, live grayed below 20 decided), by-queue table, fast-lane QA escape rate. Pure aggregation in `src/lib/metrics/summary.ts` with tests
 - DESIGN.md: auto-clear with weekly sampled QA written up as a roadmap policy, gated on the eval, off by default
+- Rules engine (2026-12-04): `src/lib/prescreen/deterministic.ts` checks 27 of 30 rules (keyword, pattern and product-sheet checks) and emits both flag kinds (present: verbatim quote; missing: element + anchor, `absence_confirmed`). Runs on every submit, batch and resubmit through `prescreen()` → `record_prescreen` with `llm_status: "skipped"` (so no fast lane until Claude runs). New migration: one pre-screen per version. Review page: highlights linked to flags, "Found in the ad" / "Missing from the ad", Accept / Dismiss (reason required) / Undo, route explanation; decision options the database would refuse are disabled with the reason. Read-only `/rules` page. 22 waiting live ads backfilled (`npm run prescreen:backfill`)
+  - Eval (`npm run eval`, rules-only; baseline saved): development 100% precision, 96% recall, 0 critical misses, 0% clean-ad false alarms (only misses: AFF-UNAPPROVED-CLAIM, Claude-only). Holdout (never tuned against): 100% precision, 77% recall, 3 critical misses on paraphrases ("everyone gets approved"-style wording) — the gap the Claude layer is for
+  - Two development fixtures gained AFF-STALE-TERMS (affiliate quotes intro APR with no "as of" date, which rules.md says to flag)
+  - Verified: 43 unit tests, `supabase/tests/prescreen.sql`, 8-step browser test (submit → flags → senior-only → dismiss needs reason → accept blocks approval → request changes → activity log → rules page)
 
 ## In progress
 
-- PLAN Step 3: rules engine (`deterministic.ts` → `record_prescreen`)
+- PLAN Step 4: Claude pre-screen (`llm.ts`, union with rules-engine flags) and full eval
 
 ## Next
 
-- PLAN Step 3: rules engine, rules and library pages; then Step 4 (Claude pre-screen + eval)
+- Senior QA-sample tab; README; library page if time
 
 ## Decisions
 

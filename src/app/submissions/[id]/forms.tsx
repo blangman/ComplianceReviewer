@@ -68,12 +68,29 @@ const KINDS: { kind: DecisionKind; label: string; hint: string; tone: string }[]
 export function DecisionForm({
   submissionId,
   versionId,
+  openFlags = 0,
+  acceptedFlags = 0,
+  acceptedHigh = 0,
 }: {
   submissionId: string;
   versionId: string;
+  openFlags?: number;
+  acceptedFlags?: number;
+  acceptedHigh?: number;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(decide, {});
-  const [kind, setKind] = useState<DecisionKind | null>(null);
+  const [picked, setKind] = useState<DecisionKind | null>(null);
+  // The same rules decide_submission() enforces, shown up front instead of as an error.
+  const blocked: Partial<Record<DecisionKind, string>> = {};
+  if (openFlags > 0) {
+    const why = `Accept or dismiss ${openFlags === 1 ? "the open flag" : `all ${openFlags} open flags`} first`;
+    blocked.approve = why;
+    blocked.approve_with_changes = why;
+  } else {
+    if (acceptedFlags > 0) blocked.approve = "Accepted flags mean the ad needs changes";
+    if (acceptedHigh > 0) blocked.approve_with_changes = "An accepted high-severity flag needs a resubmission";
+  }
+  const kind = picked && blocked[picked] ? null : picked;
   const [text, setText] = useState("");
   useToast(state);
   const err = state.fieldErrors ?? {};
@@ -85,12 +102,16 @@ export function DecisionForm({
       <fieldset className="flex flex-col gap-2">
         <legend className="sr-only">Decision</legend>
         {KINDS.map((k) => (
-          <label key={k.kind} className="cursor-pointer">
+          <label
+            key={k.kind}
+            className={cn("cursor-pointer", blocked[k.kind] && "cursor-not-allowed opacity-50")}
+          >
             <input
               type="radio"
               name="kind"
               value={k.kind}
               checked={kind === k.kind}
+              disabled={!!blocked[k.kind]}
               onChange={() => setKind(k.kind)}
               className="peer sr-only"
             />
@@ -101,7 +122,7 @@ export function DecisionForm({
               )}
             >
               <span className="font-medium">{k.label}</span>
-              <span className="text-muted-foreground text-xs">{k.hint}</span>
+              <span className="text-muted-foreground text-xs">{blocked[k.kind] ?? k.hint}</span>
             </span>
           </label>
         ))}

@@ -19,7 +19,7 @@ Take-home: due **2026-12-04 12:00 ET**. Deliverables: deployed URL + this repo. 
 ## Where things live
 
 - Plan and status: `PLAN.md` (levels L1–L4), `PROGRESS.md` (update at each milestone)
-- Domain code: `src/lib/prescreen/` — `types.ts`, `rule-catalog.ts`, `products.ts`, `routing.ts` (pure, tested)
+- Domain code: `src/lib/prescreen/` — `types.ts`, `rule-catalog.ts`, `rule-text.ts` (guidance, fixes, layer), `products.ts`, `routing.ts`, `deterministic.ts` (rules engine), `prescreen.ts` (entry point) (pure, tested)
 - Database: `supabase/migrations/`, `supabase/seed.sql` (demo accounts, partners, rules, library)
 - Test ads: `fixtures/ads/*.json` (33, development) and `fixtures/holdout/*.json` (10, never tune against), `fixtures/COVERAGE.md`
 - Domain rulebook: `.claude/skills/compliance-rules/` (loads automatically on prescreen paths)
@@ -32,7 +32,7 @@ Take-home: due **2026-12-04 12:00 ET**. Deliverables: deployed URL + this repo. 
 
 - `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm test`
 - `npm run fixtures:check -- --write` validates fixtures and regenerates COVERAGE.md
-- `npm run eval` pre-screen eval (built in L3; honors `EVAL_FAST=1`)
+- `npm run eval` pre-screen eval (rules-only until the Claude layer lands; honors `EVAL_FAST=1`); `npm run prescreen:backfill [-- --apply]` pre-screens waiting ads that have no run
 - Skills: `/demo-check [url]`, `/ship [msg]`, `/eval-prescreen`
 
 ## Conventions

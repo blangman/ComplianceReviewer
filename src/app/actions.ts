@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import * as subs from "@/lib/db/submissions";
 import * as auth from "@/lib/db/auth";
+import { firstVersionIds, prescreenVersion } from "@/lib/db/prescreen";
 import { canReview, canSubmit, homeFor } from "@/lib/roles";
 import { MAX_BATCH } from "@/lib/batch";
 import { CHANNELS, PRODUCTS, SOURCES } from "@/lib/prescreen/types";
@@ -187,11 +188,13 @@ export async function submitAd(_prev: FormState, formData: FormData): Promise<Fo
 
   let id: string;
   try {
-    id = await subs.submitAd({
+    const created = await subs.submitAd({
       ...v,
       partnerId: v.source === "affiliate" ? (v.partnerId ?? null) : null,
       submitterId: me.id,
     });
+    id = created.submissionId;
+    await prescreenVersion(created.versionId); // never throws: an unscreened ad is still reviewable
   } catch (e) {
     return failure(e, "save the submission");
   }
@@ -251,11 +254,17 @@ export async function submitBatch(_prev: FormState, formData: FormData): Promise
   const v = parsed.data;
   let batchId: string;
   try {
-    batchId = await subs.submitBatch({
+    const created = await subs.submitBatch({
       ...v,
       partnerId: v.source === "affiliate" ? v.partnerId : null,
       submitterId: me.id,
     });
+    batchId = created.batchId;
+    const versionIds = await firstVersionIds(created.submissionIds).catch((e) => {
+      console.error("pre-screen skipped for batch:", e);
+      return [] as string[];
+    });
+    await Promise.all(versionIds.map((id) => prescreenVersion(id)));
   } catch (e) {
     return failure(e, "submit the batch");
   }
@@ -327,6 +336,40 @@ export async function decide(_prev: FormState, formData: FormData): Promise<Form
   }
 }
 
+const FlagSchema = z
+  .object({
+    submissionId: z.uuid(),
+    flagId: z.uuid(),
+    disposition: z.enum(["accepted", "dismissed", "open"]),
+    // Accept and Undo send no reason field at all
+    reason: z.preprocess((v) => blankToNull(v ?? null), z.string().trim().max(500).nullable()),
+  })
+  .refine((v) => v.disposition !== "dismissed" || (v.reason && v.reason.length >= 3), {
+    path: ["reason"],
+    message: "Say why it isn't an issue",
+  });
+
+/** Accept or dismiss a flag. The database checks the reviewer and logs the event. */
+export async function setFlag(_prev: FormState, formData: FormData): Promise<FormState> {
+  const me = await currentUser();
+  if (!canReview(me.role)) return { error: "Only reviewers can decide flags." };
+  const parsed = FlagSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  try {
+    await subs.setFlagDisposition({
+      actorId: me.id,
+      flagId: v.flagId,
+      disposition: v.disposition,
+      reason: v.reason ?? null,
+    });
+  } catch (e) {
+    return failure(e, "update the flag");
+  }
+  revalidatePath(`/submissions/${v.submissionId}`);
+  return { ok: true };
+}
+
 const CommentSchema = z.object({
   submissionId: z.uuid(),
   body: z.string().trim().min(1, "Write a comment").max(2000),
@@ -374,12 +417,13 @@ export async function resubmitAd(_prev: FormState, formData: FormData): Promise<
     return { fieldErrors: { content: "Nothing changed. Edit the copy before resubmitting." } };
   }
   try {
-    const n = await subs.resubmit({
+    const { versionId, versionNo: n } = await subs.resubmit({
       submissionId: v.submissionId,
       authorId: me.id,
       content: v.content,
       note: v.note ?? null,
     });
+    await prescreenVersion(versionId);
     revalidatePath(`/submissions/${v.submissionId}`);
     revalidatePath("/queue");
     return { ok: true, message: `Version ${n} submitted for review.` };

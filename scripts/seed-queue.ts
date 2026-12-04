@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, must } from "../src/lib/db/client";
 import * as subs from "../src/lib/db/submissions";
+import { prescreenVersion } from "../src/lib/db/prescreen";
 import { addBusinessDays } from "../src/lib/dates";
 import type { DecisionKind } from "../src/lib/labels";
 import type { Fixture } from "../src/lib/prescreen/types";
@@ -122,7 +123,7 @@ async function main() {
     const launch = addBusinessDays(now, plan.launchInDays).toISOString().slice(0, 10);
     const submitter = f.source === "affiliate" ? leo : maya;
 
-    const id = await subs.submitAd({
+    const { submissionId: id, versionId } = await subs.submitAd({
       title: f.title ?? f.id,
       product: f.product,
       channel: f.channel,
@@ -134,6 +135,8 @@ async function main() {
     });
 
     const t = plan.then;
+    // Ads still awaiting review get pre-screened like real submissions (decided ones are history).
+    if (!t || t.do === "assign") await prescreenVersion(versionId);
     if (t?.do === "assign") await subs.startReview(id, t.to);
     if (t?.do === "decide") {
       await subs.decide({
@@ -150,12 +153,13 @@ async function main() {
         kind: "request_changes",
         comment: t.comment,
       });
-      await subs.resubmit({
+      const v2 = await subs.resubmit({
         submissionId: id,
         authorId: submitter.id,
         content: f.content + t.append,
         note: t.note,
       });
+      await prescreenVersion(v2.versionId);
     }
     console.log(`✓ ${f.id.padEnd(16)} ${t ? t.do : "submitted"}`);
   }

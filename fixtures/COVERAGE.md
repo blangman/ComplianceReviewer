@@ -90,7 +90,7 @@ Impossible pairs (by policy): SMS and direct mail are in-house only; affiliate p
 | MTG-EHO | medium | 1 |
 | MTG-PREQUAL-WORDING | high | 2 |
 | AFF-DISCLOSURE | high | 4 |
-| AFF-STALE-TERMS | high | 2 |
+| AFF-STALE-TERMS | high | 4 |
 | AFF-BRAND | medium | 1 |
 | AFF-UNAPPROVED-CLAIM | medium | 2 |
 | EMAIL-CANSPAM | high | 1 |

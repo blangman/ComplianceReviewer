@@ -25,7 +25,11 @@
     {
       "ruleId": "SOCIAL-SPACE",
       "quoteHint": "Link in bio"
+    },
+    {
+      "ruleId": "AFF-STALE-TERMS",
+      "quoteHint": "0% APR for 15 months"
     }
   ],
-  "notes": "No paid-relationship disclosure; promo rate lacks 'intro' and go-to APR; cost term without other card terms; superlative; terms pushed to bio link."
+  "notes": "No paid-relationship disclosure; promo rate lacks 'intro' and go-to APR; cost term without other card terms; superlative; terms pushed to bio link. AFF-STALE-TERMS added 2026-12-04: affiliate quotes the intro APR with no as-of date (rules.md: rates without an as-of date)."
 }

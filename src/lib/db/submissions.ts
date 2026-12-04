@@ -1,6 +1,6 @@
 import "server-only";
 import type { DecisionKind, SubmissionStatus } from "@/lib/labels";
-import type { Channel, Product, Route, Source } from "@/lib/prescreen/types";
+import type { Channel, Product, RiskFactor, Route, Source } from "@/lib/prescreen/types";
 import { db, must } from "./client";
 
 // ---------- Row shapes (hand-written to match supabase/migrations; swap for generated types later)
@@ -22,6 +22,7 @@ export interface SubmissionRow {
   status: SubmissionStatus;
   route: Route | null;
   risk_score: number | null;
+  risk_breakdown: RiskFactor[] | null;
   current_version: number;
   approval_code: string | null;
   qa_sampled: boolean;
@@ -79,7 +80,7 @@ export interface PartnerRow {
 
 const SUBMISSION_SELECT = `
   id, title, product, channel, source, partner_id, submitter_id, assignee_id, status, route,
-  risk_score, current_version, approval_code, launch_date, due_at, created_at, updated_at,
+  risk_score, risk_breakdown, current_version, approval_code, launch_date, due_at, created_at, updated_at,
   qa_sampled, llm_status, batch_id,
   partner:partners(id, name),
   batch:submission_batches(id, name),
@@ -189,8 +190,8 @@ export interface NewSubmission {
   submitterId: string;
 }
 
-/** Returns the new submission id. The database computes the due date from the launch date. */
-export async function submitAd(s: NewSubmission): Promise<string> {
+/** Returns the new submission and version ids. The database computes the due date. */
+export async function submitAd(s: NewSubmission): Promise<{ submissionId: string; versionId: string }> {
   const rows = await call<{ new_submission_id: string; new_version_id: string }[]>("submit_ad", {
     p_submitter_id: s.submitterId,
     p_title: s.title,
@@ -201,7 +202,7 @@ export async function submitAd(s: NewSubmission): Promise<string> {
     p_launch_date: s.launchDate,
     p_content: s.content,
   });
-  return rows[0].new_submission_id;
+  return { submissionId: rows[0].new_submission_id, versionId: rows[0].new_version_id };
 }
 
 export interface NewBatch {
@@ -215,7 +216,7 @@ export interface NewBatch {
 }
 
 /** All or nothing: one invalid ad and none is submitted (the error names the ad). */
-export async function submitBatch(b: NewBatch): Promise<string> {
+export async function submitBatch(b: NewBatch): Promise<{ batchId: string; submissionIds: string[] }> {
   const rows = await call<{ batch_id: string; submission_ids: string[] }[]>("submit_batch", {
     p_submitter_id: b.submitterId,
     p_name: b.name,
@@ -225,7 +226,7 @@ export async function submitBatch(b: NewBatch): Promise<string> {
     p_launch_date: b.launchDate,
     p_ads: b.ads,
   });
-  return rows[0].batch_id;
+  return { batchId: rows[0].batch_id, submissionIds: rows[0].submission_ids };
 }
 
 export interface BatchDetail {
@@ -278,14 +279,14 @@ export async function decide(args: {
   return { approvalCode: rows[0]?.approval_code ?? null, qaSampled: !!rows[0]?.qa_sampled };
 }
 
-/** Returns the new version number. */
+/** Returns the new version's id and number. */
 export async function resubmit(args: {
   submissionId: string;
   authorId: string;
   content: string;
   note: string | null;
-}): Promise<number> {
-  await call("resubmit_ad", {
+}): Promise<{ versionId: string; versionNo: number }> {
+  const versionId = await call<string>("resubmit_ad", {
     p_actor_id: args.authorId,
     p_submission_id: args.submissionId,
     p_content: args.content,
@@ -294,5 +295,20 @@ export async function resubmit(args: {
   const row = must(
     await db().from("submissions").select("current_version").eq("id", args.submissionId).single(),
   ) as { current_version: number };
-  return row.current_version;
+  return { versionId, versionNo: row.current_version };
+}
+
+/** Accept (the issue is real) or dismiss (with a reason) one pre-screen flag. */
+export async function setFlagDisposition(args: {
+  actorId: string;
+  flagId: string;
+  disposition: "accepted" | "dismissed" | "open";
+  reason: string | null;
+}) {
+  await call("set_flag_disposition", {
+    p_actor_id: args.actorId,
+    p_flag_id: args.flagId,
+    p_disposition: args.disposition,
+    p_reason: args.reason,
+  });
 }
