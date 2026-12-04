@@ -386,3 +386,56 @@ export async function completeQaSample(args: {
     p_notes: args.notes,
   });
 }
+
+// ---------- Queue export
+
+export interface ExportExtras {
+  flags: { open: number; accepted: number; dismissed: number; high: number };
+  decision: { kind: DecisionKind; reviewer: string; created_at: string } | null;
+}
+
+/** Flag counts on each ad's current version and its latest decision, for the CSV export. */
+export async function getExportExtras(subs: SubmissionRow[]): Promise<Map<string, ExportExtras>> {
+  const ids = subs.map((s) => s.id);
+  const out = new Map<string, ExportExtras>(
+    subs.map((s) => [
+      s.id,
+      { flags: { open: 0, accepted: 0, dismissed: 0, high: 0 }, decision: null },
+    ]),
+  );
+  if (!ids.length) return out;
+  const current = new Map(subs.map((s) => [s.id, s.current_version]));
+  const [flags, decisions] = await Promise.all([
+    db()
+      .from("flags")
+      .select("disposition, severity, version:versions!inner(submission_id, version_no)")
+      .in("version.submission_id", ids),
+    db()
+      .from("decisions")
+      .select("submission_id, kind, created_at, reviewer:app_users(name)")
+      .in("submission_id", ids)
+      .order("created_at", { ascending: false }),
+  ]);
+  const flagRows = must(flags) as unknown as {
+    disposition: "open" | "accepted" | "dismissed";
+    severity: string;
+    version: { submission_id: string; version_no: number };
+  }[];
+  for (const f of flagRows) {
+    if (current.get(f.version.submission_id) !== f.version.version_no) continue;
+    const e = out.get(f.version.submission_id)!;
+    e.flags[f.disposition]++;
+    if (f.severity === "high" && f.disposition !== "dismissed") e.flags.high++;
+  }
+  const decisionRows = must(decisions) as unknown as {
+    submission_id: string;
+    kind: DecisionKind;
+    created_at: string;
+    reviewer: { name: string } | null;
+  }[];
+  for (const d of decisionRows) {
+    const e = out.get(d.submission_id)!;
+    e.decision ??= { kind: d.kind, reviewer: d.reviewer?.name ?? "", created_at: d.created_at };
+  }
+  return out;
+}

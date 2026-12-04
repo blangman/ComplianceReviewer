@@ -8,6 +8,7 @@ ClearPath's compliance team reviews marketing in Excel and email, and it's holdi
 - **A two-layer pre-screen:** a rules engine, then Claude. Every flag quotes the exact words, or names what's missing, and cites the rule.
 - **Risk-based routing:** each ad goes to the fast lane, standard or senior queue, with the score explained.
 - **Review with a full record:** reviewers accept or dismiss each flag and decide, and every action goes into an activity log that can't be edited.
+- **CSV export** of the review queue, with the filters on screen, for teams that still track work in Excel.
 
 **The AI flags; reviewers decide.** No ad is approved without a person.
 

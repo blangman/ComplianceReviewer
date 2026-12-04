@@ -2,25 +2,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SubmissionTable } from "@/components/submission-table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listPartners, listSubmissions, type QueueFilters } from "@/lib/db/submissions";
+import { listPartners, listSubmissions } from "@/lib/db/submissions";
 import { currentUser } from "@/lib/session";
 import { assessLaunchRisk, compareQueueItems } from "@/lib/workflow/launch-risk";
-import {
-  PRODUCT_LABEL,
-  ROUTE_LABEL,
-  STATUS_LABEL,
-  STATUSES,
-  type SubmissionStatus,
-} from "@/lib/labels";
-import { PRODUCTS, type Product, type Route } from "@/lib/prescreen/types";
+import { parseQueueFilters, ROUTES } from "@/lib/workflow/queue-filters";
+import { PRODUCT_LABEL, ROUTE_LABEL, STATUS_LABEL, STATUSES } from "@/lib/labels";
+import { PRODUCTS } from "@/lib/prescreen/types";
 
 export const metadata = { title: "Review queue · ClearPath Review" };
 
-const OPEN: SubmissionStatus[] = ["submitted", "in_review"];
-const ROUTES: Route[] = ["fast_lane", "standard", "senior"];
 
 type Search = Record<string, string | string[] | undefined>;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
 export default function QueuePage({ searchParams }: PageProps<"/queue">) {
   return (
@@ -42,22 +34,7 @@ export default function QueuePage({ searchParams }: PageProps<"/queue">) {
 async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
   const sp = await searchParams;
-  const status = one(sp.status) ?? "open";
-  const filters: QueueFilters = {
-    statuses:
-      status === "open"
-        ? OPEN
-        : status === "all"
-          ? undefined
-          : STATUSES.includes(status as SubmissionStatus)
-            ? [status as SubmissionStatus]
-            : OPEN,
-    product: PRODUCTS.includes(one(sp.product) as Product)
-      ? (one(sp.product) as Product)
-      : undefined,
-    route: ROUTES.includes(one(sp.route) as Route) ? (one(sp.route) as Route) : undefined,
-    partnerId: one(sp.partner),
-  };
+  const { status, filters } = parseQueueFilters(sp);
   const me = await currentUser();
   filters.excludeSubmitterId = me.id; // never review your own work
   const [unsorted, partners] = await Promise.all([listSubmissions(filters), listPartners()]);
@@ -122,6 +99,13 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
         <span className="text-muted-foreground ml-auto self-center">
           {rows.length} {rows.length === 1 ? "ad" : "ads"}
         </span>
+        <a
+          href={`/queue/export?${exportQuery(sp)}`}
+          download
+          className="border-input hover:bg-muted inline-flex h-8 items-center rounded-lg border px-3 font-medium"
+        >
+          Export CSV
+        </a>
       </form>
       <SubmissionTable
         rows={rows}
@@ -130,6 +114,17 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
       />
     </div>
   );
+}
+
+/** The current filters as a query string, so the export downloads what's on screen. */
+function exportQuery(sp: Search): string {
+  const q = new URLSearchParams();
+  for (const k of ["status", "route", "product", "partner"]) {
+    const v = sp[k];
+    const first = Array.isArray(v) ? v[0] : v;
+    if (first) q.set(k, first);
+  }
+  return q.toString();
 }
 
 function Filter({
