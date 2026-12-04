@@ -13,6 +13,7 @@ export async function UserNav() {
     canSubmit(me.role) && { href: "/submit", label: "Submit an ad" },
     me.role === "admin" && { href: "/queue?status=all", label: "All ads" },
     me.role === "admin" && { href: "/admin/people", label: "People" },
+    { href: "/metrics", label: "Metrics" },
   ].filter((l): l is { href: string; label: string } => Boolean(l));
 
   return (

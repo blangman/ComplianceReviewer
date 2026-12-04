@@ -29,14 +29,16 @@
   - Verified: `supabase/tests/sign_in.sql` on local Postgres; 10-step browser test (redirects, wrong password, replayed cookie after sign-out, forged token, `next=` open-redirect guard)
 - Create an account (2026-12-04): `/signup` (`sign_up()`: new accounts are marketers, validated in the database, 30 sign-ups/hour cap) and admin **People** page (`/admin/people`, `set_user_role()`: admins only, not yourself, demo accounts locked, `role_changed` audit event). Verified with DB tests and a 9-step browser test (one "E2E Test Account" left in the shared database)
 - Batch intake (2026-12-04): `/submit/batch` takes up to 25 ads with shared product, source, partner and launch date, typed in or imported from CSV (header-mapped columns, quoted multi-line copy, channel aliases, template download). `submit_batch()` is all-or-nothing and names the failing ad; each ad stays its own submission (own review, flags, decision); `/batches/[id]` shows status per ad; batch name shown in queues. Verified: `supabase/tests/batches.sql`, CSV unit tests, browser test (left the demo batch "Spring refresh campaign", 3 ads, in the queue)
+- Metrics page (2026-12-04): `/metrics` for every signed-in role. Seven headline tiles (simulated vs baseline, with each baseline figure's source), median-time-to-decision trend by submission week (SVG line, crosshair + keyboard, table view, baseline reference line), three-column before/after table (baseline · simulated · live, live grayed below 20 decided), by-queue table, fast-lane QA escape rate. Pure aggregation in `src/lib/metrics/summary.ts` with tests
+- DESIGN.md: auto-clear with weekly sampled QA written up as a roadmap policy, gated on the eval, off by default
 
 ## In progress
 
-- PLAN Step 3: metrics page first
+- PLAN Step 3: rules engine (`deterministic.ts` → `record_prescreen`)
 
 ## Next
 
-- PLAN Step 3: metrics page, rules engine (`deterministic.ts` → `record_prescreen`), rules and library pages
+- PLAN Step 3: rules engine, rules and library pages; then Step 4 (Claude pre-screen + eval)
 
 ## Decisions
 

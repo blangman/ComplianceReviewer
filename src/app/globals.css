@@ -132,3 +132,20 @@ body {
     @apply font-sans;
   }
 }
+/* Charts: dataviz reference palette, slot 1 (validated), recessive grid. */
+.viz-root {
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #ececec;
+  --reference: #9c9c9c;
+  --series-1: #257de0;
+}
+.dark .viz-root {
+  --surface-1: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #2c2c2c;
+  --reference: #6b6b6b;
+  --series-1: #338ced;
+}
