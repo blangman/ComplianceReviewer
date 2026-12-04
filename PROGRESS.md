@@ -39,18 +39,21 @@
   - Verified: 51 unit tests (no API), browser test with Claude unavailable (notice shown, flags kept, no fast lane)
   - Eval (Haiku 5.5, 3 runs, baseline `eval/baseline-claude-haiku-5-5.json`): dev recall 99%, precision 86%, 0 critical misses; holdout recall 85% (rules only 77%), precision 89%, 2 critical misses. First run had dev precision 69%: fixed by limiting Claude to judgment rules and dropping Claude flags on words the engine already flagged
 
+- QA sample tab (2026-12-04): `/qa` for senior reviewers (admins read only). Pending fast-lane samples with Confirm approval / Record defect (notes required); the approver can't QA their own approval; checked samples listed, simulated ones tagged. Migration `20261204050000_qa_once.sql`: a sample completes once, a defect needs notes. Fixed the Metrics "QA open" count (it counted null outcomes; the column defaults to `pending`)
+  - Verified: `supabase/tests/qa.sql` on a throwaway local Postgres; page loads as Priya with no console errors. Not yet clicked through end to end (no live pending sample)
+
 ## In progress
 
-- Senior QA-sample tab; optional Haiku vs Sonnet comparison for the README
+- Apply `20261204050000_qa_once.sql` to Supabase (the page works without it; it closes the overwrite gap)
 
 ## Next
 
-- Senior QA-sample tab; README; library page if time
+- README polish; final check of the live site
 
 ## Decisions
 
 - Reviewer-first product; marketer self-check is the "fewer rounds" lever (L4)
-- AI flags, humans decide; fast lane still needs a human click (post-use sampling is a stretch admin policy)
+- AI flags, humans decide; fast lane still needs a human click (post-use sampling is a stretch admin policy). 2026-12-04: auto-clearing 90% of ads was considered and dropped: only 20–40% of eval ads come back flag-free, and one of those is a high-severity Reg B miss
 - Risk-factor routing modeled on FINRA Regulatory Notice 26-14 factors, adapted for a consumer lender
 - Real sign-in (2026-12-04) instead of a persona switcher: passwords and sessions checked in Postgres (`sign_in`, `session_user_for`, `sign_out`), no new secret needed; demo accounts share `clearpath-demo`. All DB access server-side with the service role; RLS on with no policies
 - Two-layer pre-screen: deterministic rules first, Claude second; quotes verified server-side

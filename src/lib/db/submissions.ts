@@ -312,3 +312,77 @@ export async function setFlagDisposition(args: {
     p_reason: args.reason,
   });
 }
+
+// ---------- Senior QA of sampled fast-lane approvals
+
+export interface QaSampleRow {
+  id: string;
+  sampled_at: string;
+  outcome: "pending" | "confirmed" | "defect";
+  notes: string | null;
+  completed_at: string | null;
+  reviewer: PersonRef | null;
+  submission: {
+    id: string;
+    title: string;
+    product: Product;
+    channel: Channel;
+    source: Source;
+    approval_code: string | null;
+    is_simulated: boolean;
+    partner: { name: string } | null;
+  };
+  /** Who approved the ad and when (the latest decision). */
+  approval: { reviewer: PersonRef; created_at: string } | null;
+}
+
+/** QA samples (live and simulated), oldest pending first, then the most recently completed. */
+export async function listQaSamples(): Promise<QaSampleRow[]> {
+  const rows = must(
+    await db()
+      .from("qa_samples")
+      .select(
+        `id, sampled_at, outcome, notes, completed_at,
+         reviewer:app_users(id, name),
+         submission:submissions!inner(id, title, product, channel, source, approval_code, is_simulated,
+           partner:partners(name))`,
+      )
+      .order("sampled_at", { ascending: true }),
+  ) as unknown as Omit<QaSampleRow, "approval">[];
+  const ids = rows.map((r) => r.submission.id);
+  const decisions = ids.length
+    ? (must(
+        await db()
+          .from("decisions")
+          .select("submission_id, created_at, reviewer:app_users(id, name)")
+          .in("submission_id", ids)
+          .order("created_at", { ascending: false }),
+      ) as unknown as { submission_id: string; created_at: string; reviewer: PersonRef }[])
+    : [];
+  const latest = new Map<string, QaSampleRow["approval"]>();
+  for (const d of decisions) {
+    if (!latest.has(d.submission_id)) {
+      latest.set(d.submission_id, { reviewer: d.reviewer, created_at: d.created_at });
+    }
+  }
+  const withApproval = rows.map((r) => ({ ...r, approval: latest.get(r.submission.id) ?? null }));
+  const pending = withApproval.filter((r) => r.outcome === "pending");
+  const done = withApproval
+    .filter((r) => r.outcome !== "pending")
+    .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+  return [...pending, ...done];
+}
+
+export async function completeQaSample(args: {
+  reviewerId: string;
+  sampleId: string;
+  outcome: "confirmed" | "defect";
+  notes: string | null;
+}) {
+  await call("complete_qa_sample", {
+    p_reviewer_id: args.reviewerId,
+    p_sample_id: args.sampleId,
+    p_outcome: args.outcome,
+    p_notes: args.notes,
+  });
+}

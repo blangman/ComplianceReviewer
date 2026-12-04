@@ -29,7 +29,7 @@ export async function getQaTallies(): Promise<QaTally[]> {
     const mine = rows.filter((r) => (r.submissions?.is_simulated ?? false) === simulated);
     return {
       simulated,
-      open: mine.filter((r) => !r.outcome).length,
+      open: mine.filter((r) => r.outcome === "pending").length,
       confirmed: mine.filter((r) => r.outcome === "confirmed").length,
       defects: mine.filter((r) => r.outcome === "defect").length,
     };

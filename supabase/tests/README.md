@@ -11,6 +11,7 @@ psql -d cr_test -f supabase/tests/workflow.sql             # lines marked "expec
 psql -d cr_test -f supabase/tests/sign_in.sql              # passwords, sessions, sign-out, expiry, lockout, sign-up, role changes, anon
 psql -d cr_test -f supabase/tests/batches.sql              # batch intake: all-or-nothing, per-ad errors, limits
 psql -d cr_test -f supabase/tests/prescreen.sql            # pre-screen storage: verbatim quotes, once per version, route floors
+psql -d cr_test -f supabase/tests/qa.sql                   # QA samples: senior only, defect needs notes, completed once
 ```
 
 Order matches `supabase db reset`: all migrations, then `seed.sql` (idempotent), then optionally `supabase/simulated_history.sql`.

@@ -11,6 +11,7 @@ export async function UserNav() {
     canReview(me.role) && { href: "/queue", label: "Review queue" },
     canSubmit(me.role) && { href: "/submissions", label: "My submissions" },
     canSubmit(me.role) && { href: "/submit", label: "Submit an ad" },
+    (me.role === "senior_reviewer" || me.role === "admin") && { href: "/qa", label: "QA sample" },
     me.role === "admin" && { href: "/queue?status=all", label: "All ads" },
     me.role === "admin" && { href: "/admin/people", label: "People" },
     { href: "/rules", label: "Rules" },

@@ -431,3 +431,41 @@ export async function resubmitAd(_prev: FormState, formData: FormData): Promise<
     return failure(e, "resubmit");
   }
 }
+
+// ---------- Senior QA
+
+const QaSchema = z
+  .object({
+    sampleId: z.uuid(),
+    outcome: z.enum(["confirmed", "defect"]),
+    notes: z.preprocess((v) => blankToNull(v ?? null), z.string().trim().max(2000).nullable()),
+  })
+  .refine((v) => v.outcome !== "defect" || (v.notes && v.notes.length >= 3), {
+    path: ["notes"],
+    message: "Say what the defect is",
+  });
+
+/** Complete a QA sample. The database checks the role, separation of duties and logs it. */
+export async function completeQa(_prev: FormState, formData: FormData): Promise<FormState> {
+  const me = await currentUser();
+  if (me.role !== "senior_reviewer") return { error: "Only senior reviewers complete QA samples." };
+  const parsed = QaSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  try {
+    await subs.completeQaSample({
+      reviewerId: me.id,
+      sampleId: v.sampleId,
+      outcome: v.outcome,
+      notes: v.notes ?? null,
+    });
+  } catch (e) {
+    return failure(e, "save the QA result");
+  }
+  revalidatePath("/qa");
+  revalidatePath("/metrics");
+  return {
+    ok: true,
+    message: v.outcome === "confirmed" ? "Approval confirmed." : "Defect recorded.",
+  };
+}
