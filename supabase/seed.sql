@@ -11,6 +11,12 @@ insert into app_users (id, name, email, role) values
   ('00000000-0000-4000-8000-000000000005', 'Sam Ortiz', 'sam.ortiz@clearpath.example', 'admin')
 on conflict (id) do nothing;
 
+-- Demo sign-in password for the fictional accounts above (listed on the sign-in page).
+-- Stored only as a bcrypt hash; set once, so re-running the seed doesn't change it.
+update app_users
+set password_hash = extensions.crypt('clearpath-demo', extensions.gen_salt('bf', 10))
+where password_hash is null;
+
 insert into partners (id, name, kind) values
   ('00000000-0000-4000-9000-000000000001', 'ClearPath Growth Marketing', 'in_house_team'),
   ('00000000-0000-4000-9000-000000000002', 'Larkspur Lending Guide', 'affiliate'),

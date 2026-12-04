@@ -18,8 +18,8 @@ import {
   PRODUCT_LABEL,
   type DecisionKind,
 } from "@/lib/labels";
-import { canReview, type Persona } from "@/lib/personas";
-import { currentPersona } from "@/lib/session";
+import { canReview } from "@/lib/roles";
+import { currentUser, type SessionUser } from "@/lib/session";
 import { CommentForm, DecisionForm, ResubmitForm, StartReviewButton } from "./forms";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,7 +39,7 @@ async function Detail({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ id }, sp, me] = await Promise.all([params, searchParams, currentPersona()]);
+  const [{ id }, sp, me] = await Promise.all([params, searchParams, currentUser()]);
   if (!UUID.test(id)) notFound();
   const detail = await getSubmission(id);
   if (!detail) notFound();
@@ -238,7 +238,7 @@ function Meta({ detail, now }: { detail: SubmissionDetail; now: Date }) {
   );
 }
 
-function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: Persona }) {
+function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: SessionUser }) {
   const s = detail.submission;
   const current = detail.versions[0];
   const reviewable = s.status === "submitted" || s.status === "in_review";
@@ -252,7 +252,7 @@ function ActionPanel({ detail, me }: { detail: SubmissionDetail; me: Persona }) 
     if (s.route === "senior" && me.role === "reviewer") {
       return (
         <Panel title="Decision">
-          Routed to the senior queue. Switch to <strong>Priya Raman</strong> to decide it.
+          Routed to the senior queue, so a senior reviewer has to decide it.
         </Panel>
       );
     }

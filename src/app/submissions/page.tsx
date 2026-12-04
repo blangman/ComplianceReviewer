@@ -4,7 +4,7 @@ import { SubmissionTable } from "@/components/submission-table";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listSubmissions } from "@/lib/db/submissions";
-import { currentPersona } from "@/lib/session";
+import { currentUser } from "@/lib/session";
 
 export const metadata = { title: "My submissions · ClearPath Review" };
 
@@ -30,7 +30,7 @@ export default function MySubmissionsPage() {
 }
 
 async function Mine() {
-  const me = await currentPersona();
+  const me = await currentUser();
   const rows = await listSubmissions({ submitterId: me.id });
   const needsAction = rows.filter((r) => r.status === "changes_requested");
   return (
@@ -44,7 +44,7 @@ async function Mine() {
       <SubmissionTable
         rows={rows}
         now={new Date()}
-        empty={`${me.name} hasn't submitted anything yet. Switch to Maya or Leo to see marketer submissions.`}
+        empty="You haven't submitted any ads yet."
       />
     </div>
   );

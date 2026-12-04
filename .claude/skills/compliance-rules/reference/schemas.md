@@ -43,7 +43,7 @@ Time to decision (`cycle_hours`), time in queue (`queue_wait_hours`), `rounds`, 
 
 ## Tables
 
-`app_users` (demo personas), `partners`, `rules`, `submissions` (route, risk score and breakdown, approval code), `versions`, `prescreen_runs` (model, prompt hash, rules version, tokens, cost, latency), `flags` (kind present/missing, layer det/llm/human, disposition open/accepted/dismissed with required dismiss reason), `decisions`, `comments`, `library_items` (approved claims and disclosures), `routing_policies` (incl. `qa_sample_rate`), `review_sessions`, `qa_samples`, `audit_events` (append-only, enforced by trigger).
+`app_users` (demo accounts, bcrypt password hashes), `user_sessions`, `login_attempts`, `partners`, `rules`, `submissions` (route, risk score and breakdown, approval code), `versions`, `prescreen_runs` (model, prompt hash, rules version, tokens, cost, latency), `flags` (kind present/missing, layer det/llm/human, disposition open/accepted/dismissed with required dismiss reason), `decisions`, `comments`, `library_items` (approved claims and disclosures), `routing_policies` (incl. `qa_sample_rate`), `review_sessions`, `qa_samples`, `audit_events` (append-only, enforced by trigger).
 
 All tables have RLS enabled with no policies: only the server (service-role key) reads or writes.
 

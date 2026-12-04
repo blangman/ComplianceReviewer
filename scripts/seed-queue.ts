@@ -9,10 +9,11 @@ import { db, must } from "../src/lib/db/client";
 import * as subs from "../src/lib/db/submissions";
 import { addBusinessDays } from "../src/lib/dates";
 import type { DecisionKind } from "../src/lib/labels";
-import { PERSONAS } from "../src/lib/personas";
 import type { Fixture } from "../src/lib/prescreen/types";
 
-const [maya, leo, jordan, priya] = PERSONAS;
+// Demo users seeded by supabase/seed.sql.
+const user = (n: number) => ({ id: `00000000-0000-4000-8000-00000000000${n}` });
+const [maya, leo, jordan, priya] = [user(1), user(2), user(3), user(4)];
 
 type Plan = {
   fixture: string;

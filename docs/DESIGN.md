@@ -80,7 +80,7 @@ Residual risk: a subtle injection could still suppress an LLM-only finding (for 
 
 ## 7. Separation of duties
 
-Enforced in the database, so it holds even with demo personas: only marketers submit; only reviewers review; nobody reviews their own submission; senior-queue ads need a senior reviewer; QA is done by a senior reviewer who isn't the approver. Approve needs every flag decided and none accepted; approve-with-changes allows accepted medium or low flags with a comment; an accepted high-severity flag needs a resubmission. **Production would use SSO with role-based access**; the personas only replace login.
+Enforced in the database, so it holds whatever the app does: only marketers submit; only reviewers review; nobody reviews their own submission; senior-queue ads need a senior reviewer; QA is done by a senior reviewer who isn't the approver. Approve needs every flag decided and none accepted; approve-with-changes allows accepted medium or low flags with a comment; an accepted high-severity flag needs a resubmission. Sign-in is real but simple: email and password, checked inside Postgres (`sign_in()`: bcrypt, 10-failure lockout per email for 15 minutes, session tokens stored only as SHA-256 hashes, 7-day sessions that sign-out ends server-side, sign-ins and sign-outs in the audit log). **Production would use the company's SSO** with roles from the identity provider; only `currentUser()` would change.
 
 ## 8. Who maintains the rules
 

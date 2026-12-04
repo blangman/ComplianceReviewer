@@ -10,7 +10,6 @@
 - L0 (2026-12-03): shadcn/ui (base-nova) installed; Supabase project created; migration + seed applied with `npm run db:setup`; `npm run db:check` passes
 - L1 workflow core (2026-12-03), verified locally end to end in Chromium (submit → request changes → resubmit → approve, CP code issued, activity log complete):
   - `src/lib/db/` server-only client + `submissions.ts` (every write also writes an audit event)
-  - Persona switcher (cookie), home persona picker
   - Submit (zod, affiliate needs partner, 5,000-char cap, live due-date preview), queue with filters + due badges, My submissions
   - Review page: take review, four decisions (comment required except plain approve; no default choice), comments, earlier versions, decisions, activity log; approval codes
   - Server-side guards: no self-review, senior-routed ads need a senior reviewer, stale-version and double-decision protection
@@ -24,6 +23,10 @@
   - Queue: Overdue / At risk / On track badges with due time, ordered by `compareQueueItems`; reviewers never see their own submissions; simulated rows excluded
 
 - Deployed (2026-12-03): https://clearpath-review-mu.vercel.app (Vercel project `clearpath-review`, deploys on push to `main`; production env vars set, no DB password). Read-only browser smoke test passes, no console errors
+- Real sign-in (2026-12-04), replacing the persona switcher:
+  - Migration `20261204010000_sign_in.sql`: bcrypt password hashes (pgcrypto), `user_sessions` (SHA-256 token hashes, 7 days, ended on sign-out), `login_attempts` (10 failures / 15 min lockout), `signed_in` / `signed_out` audit events
+  - `/login` with demo accounts, `src/proxy.ts` redirects signed-out visitors, `currentUser()` checks the session in the database on every page and action, role-based nav, sign out
+  - Verified: `supabase/tests/sign_in.sql` on local Postgres; 10-step browser test (redirects, wrong password, replayed cookie after sign-out, forged token, `next=` open-redirect guard)
 
 ## In progress
 
@@ -38,7 +41,7 @@
 - Reviewer-first product; marketer self-check is the "fewer rounds" lever (L4)
 - AI flags, humans decide; fast lane still needs a human click (post-use sampling is a stretch admin policy)
 - Risk-factor routing modeled on FINRA Regulatory Notice 26-14 factors, adapted for a consumer lender
-- Demo personas instead of auth; all DB access server-side with the service role; RLS on with no policies
+- Real sign-in (2026-12-04) instead of a persona switcher: passwords and sessions checked in Postgres (`sign_in`, `session_user_for`, `sign_out`), no new secret needed; demo accounts share `clearpath-demo`. All DB access server-side with the service role; RLS on with no policies
 - Two-layer pre-screen: deterministic rules first, Claude second; quotes verified server-side
 - Writes go through supabase-js without a DB transaction; ordering keeps partial failures harmless (orphan submission is deleted if its version insert fails). Move to RPC functions if this matters
 - `npm test` glob is quoted so Node expands it (the shell was skipping nested test files)

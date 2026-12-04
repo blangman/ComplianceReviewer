@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPartners } from "@/lib/db/submissions";
-import { canSubmit } from "@/lib/personas";
-import { currentPersona } from "@/lib/session";
+import { canSubmit } from "@/lib/roles";
+import { currentUser } from "@/lib/session";
 import { SubmitForm } from "./submit-form";
 
 export const metadata = { title: "Submit an ad · ClearPath Review" };
@@ -25,12 +25,12 @@ export default function SubmitPage() {
 }
 
 async function SubmitFormLoader() {
-  const [me, partners] = await Promise.all([currentPersona(), listPartners()]);
+  const [me, partners] = await Promise.all([currentUser(), listPartners()]);
   if (!canSubmit(me.role)) {
     return (
       <div className="bg-background rounded-xl border p-6 text-sm">
-        You&apos;re viewing as <strong>{me.name}</strong>, who doesn&apos;t submit ads. Switch to{" "}
-        <strong>Maya Chen</strong> or <strong>Leo Park</strong> (top right) to submit an ad.
+        Only marketers submit ads. You&apos;re signed in as <strong>{me.name}</strong>; reviewers
+        work from the review queue.
       </div>
     );
   }

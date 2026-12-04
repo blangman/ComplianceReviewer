@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { SubmissionTable } from "@/components/submission-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPartners, listSubmissions, type QueueFilters } from "@/lib/db/submissions";
-import { currentPersona } from "@/lib/session";
+import { currentUser } from "@/lib/session";
 import { assessLaunchRisk, compareQueueItems } from "@/lib/workflow/launch-risk";
 import {
   PRODUCT_LABEL,
@@ -58,7 +58,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
     route: ROUTES.includes(one(sp.route) as Route) ? (one(sp.route) as Route) : undefined,
     partnerId: one(sp.partner),
   };
-  const me = await currentPersona();
+  const me = await currentUser();
   filters.excludeSubmitterId = me.id; // never review your own work
   const [unsorted, partners] = await Promise.all([listSubmissions(filters), listPartners()]);
   const now = new Date();

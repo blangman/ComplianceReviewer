@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import * as subs from "@/lib/db/submissions";
-import { canReview, canSubmit, PERSONA_COOKIE, personaById } from "@/lib/personas";
+import * as auth from "@/lib/db/auth";
+import { canReview, canSubmit, homeFor } from "@/lib/roles";
 import { CHANNELS, PRODUCTS, SOURCES } from "@/lib/prescreen/types";
-import { currentPersona } from "@/lib/session";
+import { currentUser, SESSION_COOKIE } from "@/lib/session";
 
 // Server actions are reachable by direct POST. Inputs are validated here; the rules
 // (who may do what, in which state) are enforced by the Postgres functions behind
@@ -40,18 +41,61 @@ function failure(e: unknown, what: string): FormState {
 
 const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
-// ---------- Persona switcher
+// ---------- Sign in / out
 
-export async function switchPersona(formData: FormData) {
-  const p = personaById(String(formData.get("personaId") ?? ""));
-  if (!p) return;
-  (await cookies()).set(PERSONA_COOKIE, p.id, {
+const SignInSchema = z.object({
+  email: z.string().trim().min(1, "Enter your email").max(254),
+  password: z.string().min(1, "Enter your password").max(200),
+});
+
+/** Only same-site paths, so the next= parameter can't send someone to another site. */
+function safeNext(v: FormDataEntryValue | null): string | null {
+  const s = typeof v === "string" ? v : "";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") && !s.startsWith("/login")
+    ? s
+    : null;
+}
+
+export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = SignInSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  let session;
+  try {
+    session = await auth.signIn(parsed.data.email, parsed.data.password);
+  } catch (e) {
+    if (e instanceof auth.SignInError) {
+      return { error: e.message.charAt(0).toUpperCase() + e.message.slice(1) + "." };
+    }
+    console.error("sign in failed:", e);
+    return { error: "Couldn't sign in. Try again in a moment." };
+  }
+  if (!session) return { error: "That email and password don't match an account." };
+  (await cookies()).set(SESSION_COOKIE, session.token, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    expires: session.expiresAt,
   });
-  redirect(p.role === "marketer" ? "/submissions" : "/queue");
+  const user = await auth.userForSession(session.token);
+  redirect(safeNext(formData.get("next")) ?? homeFor(user?.role ?? "reviewer"));
+}
+
+export async function signOut() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token) {
+    try {
+      await auth.signOut(token);
+    } catch (e) {
+      console.error("sign out failed:", e); // the cookie is still cleared below
+    }
+  }
+  jar.delete(SESSION_COOKIE);
+  redirect("/login");
 }
 
 // ---------- Submit
@@ -76,8 +120,8 @@ const SubmitSchema = z
   });
 
 export async function submitAd(_prev: FormState, formData: FormData): Promise<FormState> {
-  const me = await currentPersona();
-  if (!canSubmit(me.role)) return { error: "Switch to a marketer persona to submit ads." };
+  const me = await currentUser();
+  if (!canSubmit(me.role)) return { error: "Only marketers submit ads." };
   const parsed = SubmitSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -99,7 +143,7 @@ export async function submitAd(_prev: FormState, formData: FormData): Promise<Fo
 // ---------- Review
 
 export async function startReview(formData: FormData) {
-  const me = await currentPersona();
+  const me = await currentUser();
   const id = z.uuid().parse(formData.get("submissionId"));
   if (!canReview(me.role)) return;
   try {
@@ -126,7 +170,7 @@ const DecideSchema = z
   });
 
 export async function decide(_prev: FormState, formData: FormData): Promise<FormState> {
-  const me = await currentPersona();
+  const me = await currentUser();
   if (!canReview(me.role)) return { error: "Only reviewers can make decisions." };
   const parsed = DecideSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
@@ -165,7 +209,7 @@ const CommentSchema = z.object({
 });
 
 export async function comment(_prev: FormState, formData: FormData): Promise<FormState> {
-  const me = await currentPersona();
+  const me = await currentUser();
   const parsed = CommentSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -196,7 +240,7 @@ const ResubmitSchema = z.object({
 });
 
 export async function resubmitAd(_prev: FormState, formData: FormData): Promise<FormState> {
-  const me = await currentPersona();
+  const me = await currentUser();
   const parsed = ResubmitSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;

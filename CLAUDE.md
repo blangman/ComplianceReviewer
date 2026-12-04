@@ -20,7 +20,7 @@ Take-home: due **2026-12-04 12:00 ET**. Deliverables: deployed URL + this repo. 
 
 - Plan and status: `PLAN.md` (levels L1–L4), `PROGRESS.md` (update at each milestone)
 - Domain code: `src/lib/prescreen/` — `types.ts`, `rule-catalog.ts`, `products.ts`, `routing.ts` (pure, tested)
-- Database: `supabase/migrations/`, `supabase/seed.sql` (demo personas, partners, rules, library)
+- Database: `supabase/migrations/`, `supabase/seed.sql` (demo accounts, partners, rules, library)
 - Test ads: `fixtures/ads/*.json` (33, development) and `fixtures/holdout/*.json` (10, never tune against), `fixtures/COVERAGE.md`
 - Domain rulebook: `.claude/skills/compliance-rules/` (loads automatically on prescreen paths)
 - Design decisions (throughput metrics, routing safety, flag kinds, launch dates, injection, integrity): `docs/DESIGN.md`
@@ -42,5 +42,5 @@ Take-home: due **2026-12-04 12:00 ET**. Deliverables: deployed URL + this repo. 
 - **All writes go through the Postgres functions** (`submit_ad`, `resubmit_ad`, `record_prescreen`, `start_review`, `set_flag_disposition`, `add_human_flag`, `decide_submission`, `complete_qa_sample`, `add_comment`) called with `supabase.rpc()`. Each writes its audit event in the same transaction and enforces separation of duties. Never insert or update workflow tables directly from app code; show the functions' error messages in the UI.
 - Read throughput from the `v_submission_metrics` view.
 - Anthropic calls only in `src/lib/prescreen/llm.ts`; log each call to `prescreen_runs` (model, prompt hash, tokens, cost, latency).
-- UI: shadcn/ui + Tailwind; use the frontend-design skill for new screens. Demo personas via a role switcher (no real auth).
+- UI: shadcn/ui + Tailwind; use the frontend-design skill for new screens. Sign-in is real: email + password checked by `sign_in()` in Postgres (bcrypt, lockout, hashed session tokens); `currentUser()` in `src/lib/session.ts` is the only way to get the user. Demo accounts share the password `clearpath-demo`.
 - Keep `PROGRESS.md` current: Done / In progress / Next / Decisions.
