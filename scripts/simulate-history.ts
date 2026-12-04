@@ -31,7 +31,8 @@ const lognormal = (median: number, spread = 0.6) => {
   const v = rand();
   return median * Math.exp(spread * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v));
 };
-const normalMin = (mean: number, sd: number, min: number) => Math.max(min, mean + sd * (rand() * 2 - 1) * 1.7);
+const normalMin = (mean: number, sd: number, min: number) =>
+  Math.max(min, mean + sd * (rand() * 2 - 1) * 1.7);
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const ts = (d: Date) => q(d.toISOString());
 
@@ -54,7 +55,8 @@ const REVIEW_MIN: Record<Route, number> = { fast_lane: 5, standard: 11, senior: 
 const START = new Date("2026-10-08T13:00:00Z"); // Thu Oct 8, 9am ET
 const N = 180;
 
-const uuid = (prefix: string, n: number) => `${prefix}-0000-4000-a000-${String(n).padStart(12, "0")}`;
+const uuid = (prefix: string, n: number) =>
+  `${prefix}-0000-4000-a000-${String(n).padStart(12, "0")}`;
 const addHours = (d: Date, h: number) => new Date(d.getTime() + h * 36e5);
 const businessDayAfter = (d: Date, days: number) => {
   const x = new Date(d);
@@ -87,14 +89,38 @@ for (let i = 1; i <= N; i++) {
   // submitted on a business day between 9am and 5pm ET over 8 weeks
   let created = businessDayAfter(START, Math.floor(rand() * 39));
   created = addHours(created, rand() * 8);
-  const product = pick<Product>([["personal_loan", 0.45], ["credit_card", 0.35], ["mortgage_prequal", 0.2]]);
-  const channel = pick<Channel>([["email", 0.22], ["display", 0.18], ["social", 0.17], ["landing_page", 0.15], ["affiliate_page", 0.12], ["sms", 0.08], ["direct_mail", 0.08]]);
+  const product = pick<Product>([
+    ["personal_loan", 0.45],
+    ["credit_card", 0.35],
+    ["mortgage_prequal", 0.2],
+  ]);
+  const channel = pick<Channel>([
+    ["email", 0.22],
+    ["display", 0.18],
+    ["social", 0.17],
+    ["landing_page", 0.15],
+    ["affiliate_page", 0.12],
+    ["sms", 0.08],
+    ["direct_mail", 0.08],
+  ]);
   const source: Source =
-    channel === "affiliate_page" ? "affiliate" : channel === "sms" || channel === "direct_mail" ? "in_house" : rand() < 0.3 ? "affiliate" : "in_house";
-  const partner = source === "affiliate" ? AFFILIATES[Math.floor(rand() * AFFILIATES.length)] : null;
+    channel === "affiliate_page"
+      ? "affiliate"
+      : channel === "sms" || channel === "direct_mail"
+        ? "in_house"
+        : rand() < 0.3
+          ? "affiliate"
+          : "in_house";
+  const partner =
+    source === "affiliate" ? AFFILIATES[Math.floor(rand() * AFFILIATES.length)] : null;
   const submitter = rand() < 0.6 ? MAYA : LEO;
-  const seniorBias = (source === "affiliate" ? 0.15 : 0) + (product === "mortgage_prequal" ? 0.1 : 0);
-  const route = pick<Route>([["fast_lane", Math.max(0.1, 0.38 - seniorBias)], ["standard", 0.4], ["senior", 0.22 + seniorBias]]);
+  const seniorBias =
+    (source === "affiliate" ? 0.15 : 0) + (product === "mortgage_prequal" ? 0.1 : 0);
+  const route = pick<Route>([
+    ["fast_lane", Math.max(0.1, 0.38 - seniorBias)],
+    ["standard", 0.4],
+    ["senior", 0.22 + seniorBias],
+  ]);
   const reviewer = route === "senior" ? PRIYA : JORDAN;
   const firstPassP = FIRST_PASS[route] - (submitter === LEO ? 0.15 : 0);
   const rounds = rand() < firstPassP ? 1 : rand() < 0.8 ? 2 : 3;
@@ -106,37 +132,70 @@ for (let i = 1; i <= N; i++) {
   let t = created;
   for (let r = 1; r <= rounds; r++) {
     const verId = uuid("5e100000", i * 10 + r);
-    versions.push(`(${q(verId)}, ${q(subId)}, ${r}, ${q(`[Simulated ad ${i}, version ${r}: ${product} via ${channel}]`)}, ${q(submitter)}, ${ts(t)})`);
+    versions.push(
+      `(${q(verId)}, ${q(subId)}, ${r}, ${q(`[Simulated ad ${i}, version ${r}: ${product} via ${channel}]`)}, ${q(submitter)}, ${ts(t)})`,
+    );
     const wait = lognormal(QUEUE_WAIT_H[route] * (r > 1 ? 0.6 : 1));
     const started = addHours(t, wait);
     const minutes = normalMin(REVIEW_MIN[route] * (r > 1 ? 0.5 : 1), REVIEW_MIN[route] * 0.3, 2);
     const ended = addHours(started, minutes / 60);
     sessions.push(`(${q(subId)}, ${q(verId)}, ${q(reviewer)}, ${ts(started)}, ${ts(ended)})`);
     const last = r === rounds;
-    const kind = !last ? "request_changes" : rejected ? "reject" : rand() < 0.8 ? "approve" : "approve_with_changes";
-    decisions.push(`(${q(subId)}, ${q(verId)}, ${q(reviewer)}, ${q(kind)}, ${q(kind === "approve" ? "" : "Simulated review comment")}, ${ts(ended)})`);
-    audits.push(`(null, ${q(reviewer)}, 'decided', ${q(JSON.stringify({ simulated: true, submission: subId, decision: kind }))}, ${ts(ended)})`);
+    const kind = !last
+      ? "request_changes"
+      : rejected
+        ? "reject"
+        : rand() < 0.8
+          ? "approve"
+          : "approve_with_changes";
+    decisions.push(
+      `(${q(subId)}, ${q(verId)}, ${q(reviewer)}, ${q(kind)}, ${q(kind === "approve" ? "" : "Simulated review comment")}, ${ts(ended)})`,
+    );
+    audits.push(
+      `(null, ${q(reviewer)}, 'decided', ${q(JSON.stringify({ simulated: true, submission: subId, decision: kind }))}, ${ts(ended)})`,
+    );
     t = last ? ended : addHours(ended, lognormal(20)); // marketer turnaround, usually overnight
   }
   const status = rejected ? "rejected" : "approved";
   const code = rejected ? "null" : q(`CP-2026-S${String(i).padStart(4, "0")}`);
-  const score = route === "fast_lane" ? 10 + Math.floor(rand() * 14) : route === "standard" ? 25 + Math.floor(rand() * 34) : 60 + Math.floor(rand() * 40);
+  const score =
+    route === "fast_lane"
+      ? 10 + Math.floor(rand() * 14)
+      : route === "standard"
+        ? 25 + Math.floor(rand() * 34)
+        : 60 + Math.floor(rand() * 40);
   const sampled = route === "fast_lane" && !rejected && rand() < 0.1;
   subs.push(
     `(${q(subId)}, ${q(`Simulated ${product.replace("_", " ")} ${channel.replace("_", " ")} #${i}`)}, ${q(product)}, ${q(channel)}, ${q(source)}, ${partner ? q(partner) : "null"}, ${q(submitter)}, ${q(reviewer)}, ${q(status)}, ${q(route)}, ${score}, ${rounds}, ${code}, ${q(launchDate)}, compute_due_at(${q(launchDate)}::date, ${ts(created)}), ${ts(created)}, true, 'ok', ${sampled})`,
   );
-  audits.push(`(null, ${q(submitter)}, 'submitted', ${q(JSON.stringify({ simulated: true, submission: subId }))}, ${ts(created)})`);
-  if (sampled) samples.push(`(${q(subId)}, ${ts(t)}, ${q(PRIYA)}, ${q(rand() < 0.08 ? "defect" : "confirmed")}, ${ts(addHours(t, 20))})`);
+  audits.push(
+    `(null, ${q(submitter)}, 'submitted', ${q(JSON.stringify({ simulated: true, submission: subId }))}, ${ts(created)})`,
+  );
+  if (sampled)
+    samples.push(
+      `(${q(subId)}, ${ts(t)}, ${q(PRIYA)}, ${q(rand() < 0.08 ? "defect" : "confirmed")}, ${ts(addHours(t, 20))})`,
+    );
 }
 
 out.push("delete from submissions where is_simulated;");
 out.push(
   `insert into submissions (id, title, product, channel, source, partner_id, submitter_id, assignee_id, status, route, risk_score, current_version, approval_code, launch_date, due_at, created_at, is_simulated, llm_status, qa_sampled) values\n  ${subs.join(",\n  ")};`,
 );
-out.push(`insert into versions (id, submission_id, version_no, content, created_by, created_at) values\n  ${versions.join(",\n  ")};`);
-out.push(`insert into review_sessions (submission_id, version_id, reviewer_id, started_at, ended_at) values\n  ${sessions.join(",\n  ")};`);
-out.push(`insert into decisions (submission_id, version_id, reviewer_id, kind, comment, created_at) values\n  ${decisions.join(",\n  ")};`);
-if (samples.length) out.push(`insert into qa_samples (submission_id, sampled_at, reviewer_id, outcome, completed_at) values\n  ${samples.join(",\n  ")};`);
-out.push(`insert into audit_events (submission_id, actor_id, action, payload, created_at) values\n  ${audits.join(",\n  ")};`);
+out.push(
+  `insert into versions (id, submission_id, version_no, content, created_by, created_at) values\n  ${versions.join(",\n  ")};`,
+);
+out.push(
+  `insert into review_sessions (submission_id, version_id, reviewer_id, started_at, ended_at) values\n  ${sessions.join(",\n  ")};`,
+);
+out.push(
+  `insert into decisions (submission_id, version_id, reviewer_id, kind, comment, created_at) values\n  ${decisions.join(",\n  ")};`,
+);
+if (samples.length)
+  out.push(
+    `insert into qa_samples (submission_id, sampled_at, reviewer_id, outcome, completed_at) values\n  ${samples.join(",\n  ")};`,
+  );
+out.push(
+  `insert into audit_events (submission_id, actor_id, action, payload, created_at) values\n  ${audits.join(",\n  ")};`,
+);
 out.push("commit;");
 console.log(out.join("\n\n"));

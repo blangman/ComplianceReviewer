@@ -1,5 +1,7 @@
 # ClearPath Review
 
+[![CI](https://github.com/blangman/ComplianceReviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/blangman/ComplianceReviewer/actions/workflows/ci.yml)
+
 **Live demo:** https://clearpath-review-mu.vercel.app
 
 Before a lender can run an ad, its compliance team has to check it against advertising law: no "guaranteed approval", rates stated as an APR, the right disclosures, and so on. At ClearPath Financial (a fictional lender), that review happens in Excel and email, and ads wait days for an answer.
@@ -106,7 +108,7 @@ npm run seed:queue           # optional: fill the review queue with sample ads
 npm run dev
 ```
 
-Checks: `npm run typecheck && npm run lint && npm test`. The pre-screen test runs with `npm run eval` (add `EVAL_FAST=1` to skip Claude). Database tests: `supabase/tests/README.md`.
+Checks: `npm run typecheck && npm run lint && npm test` (CI runs these on every push, plus the rules-only eval and a fresh-database migration check). The pre-screen test runs with `npm run eval` (add `EVAL_FAST=1` to skip Claude). Database tests: `supabase/tests/README.md`.
 
 Built with Next.js, Supabase (Postgres) and the Claude API, and built with Claude Code.
 

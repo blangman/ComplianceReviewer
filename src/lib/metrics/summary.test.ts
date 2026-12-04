@@ -92,7 +92,11 @@ test("weekStart is Monday UTC; weeklyCycle groups by submission week, oldest fir
     [
       row({ submitted_at: "2026-11-10T09:00:00Z", cycle_hours: "30" }),
       row({ submitted_at: "2026-11-03T09:00:00Z", cycle_hours: "10" }),
-      row({ submitted_at: "2026-11-04T09:00:00Z", decided_at: "2026-11-12T09:00:00Z", cycle_hours: "20" }),
+      row({
+        submitted_at: "2026-11-04T09:00:00Z",
+        decided_at: "2026-11-12T09:00:00Z",
+        cycle_hours: "20",
+      }),
       row({ submitted_at: "2026-11-05T09:00:00Z", decided_at: null, cycle_hours: null }),
     ],
     1,

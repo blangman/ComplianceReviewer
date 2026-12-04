@@ -88,7 +88,8 @@ export function DecisionForm({
     blocked.approve_with_changes = why;
   } else {
     if (acceptedFlags > 0) blocked.approve = "Accepted flags mean the ad needs changes";
-    if (acceptedHigh > 0) blocked.approve_with_changes = "An accepted high-severity flag needs a resubmission";
+    if (acceptedHigh > 0)
+      blocked.approve_with_changes = "An accepted high-severity flag needs a resubmission";
   }
   const kind = picked && blocked[picked] ? null : picked;
   const [text, setText] = useState("");

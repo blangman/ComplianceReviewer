@@ -49,9 +49,9 @@ export default function RulesPage() {
         <p className="text-muted-foreground text-sm leading-6">
           Every rule the pre-screen checks, with its severity, citation and the fix reviewers
           suggest. The rules engine runs on every submission, then Claude reads the ad against the
-          same rules for reworded claims and judgment calls; it can add flags, never remove them. Built from public federal sources for a fictional
-          lender: <strong className="text-foreground">not legal advice</strong>, and state law adds
-          more.
+          same rules for reworded claims and judgment calls; it can add flags, never remove them.
+          Built from public federal sources for a fictional lender:{" "}
+          <strong className="text-foreground">not legal advice</strong>, and state law adds more.
         </p>
         <p className="text-muted-foreground text-xs">
           Rules engine {RULES_VERSION} · product sheet effective {PRODUCT_SHEET_EFFECTIVE} · Read

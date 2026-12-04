@@ -1,5 +1,5 @@
 {
-  "name": "compliance-reviewer",
+  "name": "clearpath-review",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,13 +15,11 @@
     "test": "tsx --conditions=react-server --test \"src/**/*.test.ts\"",
     "seed:queue": "tsx --conditions=react-server --env-file=.env.local scripts/seed-queue.ts",
     "db:check": "tsx --conditions=react-server --env-file=.env.local scripts/db-check.ts",
-    "db:setup": "tsx --env-file=.env.local scripts/db-setup.ts",
-    "prescreen:backfill": "tsx --conditions=react-server --env-file=.env.local scripts/prescreen-backfill.ts"
+    "db:setup": "tsx --env-file=.env.local scripts/db-setup.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@base-ui/react": "^1.9.0",
-    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

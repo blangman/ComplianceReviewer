@@ -12,12 +12,15 @@ async function main() {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   try {
     const u = new URL(raw);
-    const shapeOk = u.protocol === "https:" && /\.supabase\.co$/.test(u.hostname) && u.pathname === "/";
+    const shapeOk =
+      u.protocol === "https:" && /\.supabase\.co$/.test(u.hostname) && u.pathname === "/";
     console.log(
       `  URL shape: ${shapeOk ? "ok" : `unexpected (host ends ${u.hostname.split(".").slice(-2).join(".")}, path "${u.pathname}"${raw.trim() !== raw ? ", has spaces" : ""}). It should be exactly https://<project-ref>.supabase.co`}`,
     );
   } catch {
-    console.log("  URL shape: not a valid URL. It should be exactly https://<project-ref>.supabase.co");
+    console.log(
+      "  URL shape: not a valid URL. It should be exactly https://<project-ref>.supabase.co",
+    );
   }
   console.log("\nTables:");
   let ok = true;

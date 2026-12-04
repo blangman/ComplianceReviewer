@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { diffWords } from "./diff";
 
 const join = ({ segments }: ReturnType<typeof diffWords>, keep: "added" | "removed") =>
-  segments.filter((s) => s.type === "same" || s.type === keep).map((s) => s.text).join("");
+  segments
+    .filter((s) => s.type === "same" || s.type === keep)
+    .map((s) => s.text)
+    .join("");
 
 test("rebuilds both versions exactly", () => {
   const a = "Get approved instantly — guaranteed!\n\nNo credit check.";

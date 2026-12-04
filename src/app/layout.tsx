@@ -37,8 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <footer className="text-muted-foreground mx-auto w-full max-w-6xl px-6 py-6 text-xs">
-            ClearPath Financial, its partners and people are fictional. The pre-screen flags
-            likely issues for a human reviewer; nothing here is legal advice.
+            ClearPath Financial, its partners and people are fictional. The pre-screen flags likely
+            issues for a human reviewer; nothing here is legal advice.
           </footer>
           <Toaster />
         </TooltipProvider>

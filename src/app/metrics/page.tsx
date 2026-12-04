@@ -6,13 +6,7 @@ import {
   type BaselineMetric,
   type ThroughputKey,
 } from "@/lib/metrics/baseline";
-import {
-  byRoute,
-  formatHours,
-  formatRate,
-  summarize,
-  type Summary,
-} from "@/lib/metrics/summary";
+import { byRoute, formatHours, formatRate, summarize, type Summary } from "@/lib/metrics/summary";
 import { ROUTE_LABEL } from "@/lib/labels";
 import { currentUser } from "@/lib/session";
 

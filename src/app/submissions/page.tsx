@@ -56,11 +56,7 @@ async function Mine({
           before it can be approved. Open it to see the reviewer&apos;s comments and resubmit.
         </p>
       )}
-      <SubmissionTable
-        rows={rows}
-        now={new Date()}
-        empty="You haven't submitted any ads yet."
-      />
+      <SubmissionTable rows={rows} now={new Date()} empty="You haven't submitted any ads yet." />
     </div>
   );
 }

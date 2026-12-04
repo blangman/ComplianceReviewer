@@ -54,7 +54,8 @@ async function Batch({
         <p className="text-muted-foreground text-sm">
           {rows.length} {rows.length === 1 ? "ad" : "ads"}
           {first && ` · ${PRODUCT_LABEL[first.product]}`}
-          {first && ` · ${first.source === "affiliate" ? (first.partner?.name ?? "Affiliate") : "In-house"}`}
+          {first &&
+            ` · ${first.source === "affiliate" ? (first.partner?.name ?? "Affiliate") : "In-house"}`}
           {first?.launch_date && ` · launches ${formatDate(`${first.launch_date}T12:00:00Z`)}`} ·
           submitted by {first?.submitter.name} {formatDateTime(batch.created_at)}
         </p>
@@ -64,8 +65,8 @@ async function Batch({
       {sp.created && (
         <p className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
           Submitted {rows.length} {rows.length === 1 ? "ad" : "ads"}. Each one is reviewed on its
-          own, so some may be approved while others need changes. Open an ad to see its decision
-          and comments.
+          own, so some may be approved while others need changes. Open an ad to see its decision and
+          comments.
         </p>
       )}
 

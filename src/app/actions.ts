@@ -90,7 +90,8 @@ async function setSessionCookie(session: { token: string; expiresAt: Date }) {
   });
 }
 
-const sentence = (m: string) => m.charAt(0).toUpperCase() + m.slice(1) + (m.endsWith(".") ? "" : ".");
+const sentence = (m: string) =>
+  m.charAt(0).toUpperCase() + m.slice(1) + (m.endsWith(".") ? "" : ".");
 
 const SignUpSchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(80, "Keep your name under 80 characters"),
