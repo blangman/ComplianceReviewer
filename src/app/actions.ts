@@ -67,12 +67,18 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     session = await auth.signIn(parsed.data.email, parsed.data.password);
   } catch (e) {
     if (e instanceof auth.SignInError) {
-      return { error: e.message.charAt(0).toUpperCase() + e.message.slice(1) + "." };
+      return { error: sentence(e.message) };
     }
     console.error("sign in failed:", e);
     return { error: "Couldn't sign in. Try again in a moment." };
   }
   if (!session) return { error: "That email and password don't match an account." };
+  await setSessionCookie(session);
+  const user = await auth.userForSession(session.token);
+  redirect(safeNext(formData.get("next")) ?? homeFor(user?.role ?? "reviewer"));
+}
+
+async function setSessionCookie(session: { token: string; expiresAt: Date }) {
   (await cookies()).set(SESSION_COOKIE, session.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -80,8 +86,60 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     path: "/",
     expires: session.expiresAt,
   });
-  const user = await auth.userForSession(session.token);
-  redirect(safeNext(formData.get("next")) ?? homeFor(user?.role ?? "reviewer"));
+}
+
+const sentence = (m: string) => m.charAt(0).toUpperCase() + m.slice(1) + (m.endsWith(".") ? "" : ".");
+
+const SignUpSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80, "Keep your name under 80 characters"),
+  email: z.email("Enter a valid email address").trim().max(254),
+  password: z
+    .string()
+    .min(10, "Use at least 10 characters")
+    .max(200, "Keep it under 200 characters"),
+});
+
+/** New accounts are marketers; an admin grants reviewer access (set_user_role). */
+export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = SignUpSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  let session;
+  try {
+    session = await auth.signUp(parsed.data.name, parsed.data.email, parsed.data.password);
+  } catch (e) {
+    if (e instanceof auth.SignInError) return { error: sentence(e.message) };
+    console.error("sign up failed:", e);
+    return { error: "Couldn't create your account. Try again in a moment." };
+  }
+  await setSessionCookie(session);
+  redirect("/submissions?welcome=1");
+}
+
+const RoleSchema = z.object({
+  userId: z.uuid(),
+  role: z.enum(["marketer", "reviewer", "senior_reviewer", "admin"]),
+});
+
+export async function setRole(_prev: FormState, formData: FormData): Promise<FormState> {
+  const me = await currentUser();
+  const parsed = RoleSchema.safeParse({
+    userId: formData.get("userId"),
+    role: formData.get("role"),
+  });
+  if (!parsed.success) return { error: "Pick a role." };
+  try {
+    await auth.setUserRole(me.id, parsed.data.userId, parsed.data.role);
+  } catch (e) {
+    if (e instanceof auth.SignInError) return { error: sentence(e.message) };
+    console.error("set role failed:", e);
+    return { error: "Couldn't change the role. Try again in a moment." };
+  }
+  revalidatePath("/admin/people");
+  return { ok: true, message: "Role updated." };
 }
 
 export async function signOut() {

@@ -8,7 +8,7 @@ import { currentUser } from "@/lib/session";
 
 export const metadata = { title: "My submissions · ClearPath Review" };
 
-export default function MySubmissionsPage() {
+export default function MySubmissionsPage({ searchParams }: PageProps<"/submissions">) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-end justify-between gap-4">
@@ -23,18 +23,28 @@ export default function MySubmissionsPage() {
         </Link>
       </div>
       <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
-        <Mine />
+        <Mine searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Mine() {
-  const me = await currentUser();
+async function Mine({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [me, sp] = await Promise.all([currentUser(), searchParams]);
   const rows = await listSubmissions({ submitterId: me.id });
   const needsAction = rows.filter((r) => r.status === "changes_requested");
   return (
     <div className="flex flex-col gap-4">
+      {sp.welcome && (
+        <p className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+          Welcome, {me.name}. Your account can submit ads for review. If you&apos;re on the
+          compliance team, ask an admin to give you reviewer access.
+        </p>
+      )}
       {needsAction.length > 0 && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {needsAction.length === 1 ? "One ad needs" : `${needsAction.length} ads need`} changes

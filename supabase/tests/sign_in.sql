@@ -37,3 +37,36 @@ set role anon;
 select * from sign_in('leo.park@clearpath.example', 'clearpath-demo');
 select count(*) from user_sessions;
 reset role;
+\echo
+\echo ==== sign-up and roles
+set role service_role;
+\echo == new account: signed in as a marketer (expect 1 row, marketer)
+select session_token as new_tok, user_id as new_id from sign_up(' Test Person ', 'Test.Person@Example.com', 'long-enough-pw') \gset
+select name, email, role from session_user_for(:'new_tok');
+\echo == duplicate email, any case (expect error)
+select * from sign_up('Someone', 'test.person@example.com', 'long-enough-pw');
+\echo == short password, bad email, blank name (expect 3 errors)
+select * from sign_up('Someone', 'a@b.co', 'short');
+select * from sign_up('Someone', 'not-an-email', 'long-enough-pw');
+select * from sign_up(' ', 'c@d.co', 'long-enough-pw');
+\echo == new account signs in with its password (expect 1)
+select count(*) from sign_in('test.person@example.com', 'long-enough-pw');
+\echo == a marketer cannot promote themselves (expect error)
+select set_user_role(:'new_id', :'new_id', 'senior_reviewer');
+\echo == reviewer cannot change roles (expect error)
+select set_user_role('00000000-0000-4000-8000-000000000003', :'new_id', 'reviewer');
+\echo == admin cannot change demo accounts (expect error)
+select set_user_role('00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000003', 'marketer');
+\echo == admin promotes the new account (expect reviewer, and a role_changed event)
+select set_user_role('00000000-0000-4000-8000-000000000005', :'new_id', 'reviewer');
+select role from app_users where id = :'new_id';
+select payload->>'from' as from_role, payload->>'to' as to_role from audit_events where action = 'role_changed';
+\echo == the promoted user can now review (expect a session id) but still cannot submit (expect error)
+select new_submission_id as m_sub from submit_ad('00000000-0000-4000-8000-000000000001', 'M', 'personal_loan', 'display', 'in_house', null, current_date + 10, 'Personal loans from ClearPath. See terms at clearpath.example.') \gset
+select start_review(:'new_id', :'m_sub') is not null as review_started;
+select * from submit_ad(:'new_id', 'X', 'personal_loan', 'display', 'in_house', null, null, 'Personal loans from ClearPath. Terms apply.');
+\echo == anon cannot sign up (expect error)
+reset role;
+set role anon;
+select * from sign_up('Anon', 'anon@example.com', 'long-enough-pw');
+reset role;

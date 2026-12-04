@@ -14,7 +14,7 @@ ClearPath's compliance team reviews marketing in Excel and email, and it's bottl
 | priya.raman@clearpath.example | Senior reviewer | Senior queue, QA spot-checks |
 | sam.ortiz@clearpath.example | Admin | Rules and library |
 
-Use a private window (or sign out) to switch accounts.
+Use a private window (or sign out) to switch accounts. You can also **create your own account** (it starts as a marketer; sign in as Sam and use **People** to make it a reviewer).
 
 > Work in progress. See [`PLAN.md`](PLAN.md) for the build plan and [`PROGRESS.md`](PROGRESS.md) for status.
 

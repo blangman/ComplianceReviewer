@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, type FormState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,12 @@ export function SignInForm({ next }: { next: string }) {
         <Button type="submit" disabled={pending} className="h-9">
           {pending ? "Signing in…" : "Sign in"}
         </Button>
+        <p className="text-muted-foreground text-center text-sm">
+          New here?{" "}
+          <Link href="/signup" className="text-foreground font-medium hover:underline">
+            Create an account
+          </Link>
+        </p>
       </form>
 
       <section className="bg-background rounded-xl border">

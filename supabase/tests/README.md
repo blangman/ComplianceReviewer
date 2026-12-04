@@ -8,7 +8,7 @@ psql -d cr_test -f supabase/tests/00_supabase_roles.sql   # anon / authenticated
 for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -d cr_test -f "$f"; done
 psql -v ON_ERROR_STOP=1 -d cr_test -f supabase/seed.sql
 psql -d cr_test -f supabase/tests/workflow.sql             # lines marked "expect error" should error
-psql -d cr_test -f supabase/tests/sign_in.sql              # passwords, sessions, sign-out, expiry, lockout, anon
+psql -d cr_test -f supabase/tests/sign_in.sql              # passwords, sessions, sign-out, expiry, lockout, sign-up, role changes, anon
 ```
 
 Order matches `supabase db reset`: all migrations, then `seed.sql` (idempotent), then optionally `supabase/simulated_history.sql`.

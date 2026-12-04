@@ -27,6 +27,7 @@
   - Migration `20261204010000_sign_in.sql`: bcrypt password hashes (pgcrypto), `user_sessions` (SHA-256 token hashes, 7 days, ended on sign-out), `login_attempts` (10 failures / 15 min lockout), `signed_in` / `signed_out` audit events
   - `/login` with demo accounts, `src/proxy.ts` redirects signed-out visitors, `currentUser()` checks the session in the database on every page and action, role-based nav, sign out
   - Verified: `supabase/tests/sign_in.sql` on local Postgres; 10-step browser test (redirects, wrong password, replayed cookie after sign-out, forged token, `next=` open-redirect guard)
+- Create an account (2026-12-04): `/signup` (`sign_up()`: new accounts are marketers, validated in the database, 30 sign-ups/hour cap) and admin **People** page (`/admin/people`, `set_user_role()`: admins only, not yourself, demo accounts locked, `role_changed` audit event). Verified with DB tests and a 9-step browser test (one "E2E Test Account" left in the shared database)
 
 ## In progress
 
