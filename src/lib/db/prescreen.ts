@@ -1,5 +1,6 @@
 import "server-only";
-import { prescreen, type Prescreen } from "@/lib/prescreen/prescreen";
+import { runClaude } from "@/lib/prescreen/llm";
+import { prescreenWithClaude, type Prescreen } from "@/lib/prescreen/prescreen";
 import type {
   Channel,
   FlagDisposition,
@@ -23,6 +24,7 @@ export interface FlagRow {
   explanation: string;
   suggested_fix: string | null;
   layer: Layer;
+  confidence: number | string | null;
   verification: "verbatim" | "absence_confirmed" | "unverified";
   disposition: FlagDisposition;
   dismiss_reason: string | null;
@@ -35,11 +37,24 @@ export async function getFlags(versionId: string): Promise<FlagRow[]> {
     await db()
       .from("flags")
       .select(
-        "id, rule_id, severity, kind, quote, missing_element, start_offset, end_offset, explanation, suggested_fix, layer, verification, disposition, dismiss_reason, decided_at, rule:rules(title, citation)",
+        "id, rule_id, severity, kind, quote, missing_element, start_offset, end_offset, explanation, suggested_fix, layer, confidence, verification, disposition, dismiss_reason, decided_at, rule:rules(title, citation)",
       )
       .eq("version_id", versionId)
       .order("start_offset", { ascending: true, nullsFirst: false }),
   ) as unknown as FlagRow[];
+}
+
+/** Demo guardrail: Claude calls per submitter per hour (PRESCREEN_RATE_LIMIT_PER_HOUR). */
+async function overClaudeLimit(submitterId: string): Promise<boolean> {
+  const limit = Number(process.env.PRESCREEN_RATE_LIMIT_PER_HOUR ?? 60);
+  const { count, error } = await db()
+    .from("prescreen_runs")
+    .select("id, versions!inner(submissions!inner(submitter_id))", { count: "exact", head: true })
+    .eq("layer", "llm")
+    .gte("created_at", new Date(Date.now() - 3600_000).toISOString())
+    .eq("versions.submissions.submitter_id", submitterId);
+  if (error) throw new Error(error.message);
+  return (count ?? 0) >= limit;
 }
 
 /**
@@ -64,14 +79,19 @@ export async function prescreenVersion(versionId: string): Promise<Prescreen | n
       await db().rpc("submitter_stats", { p_user_id: v.submission.submitter_id }),
     ) as { decided: number; first_pass_rate: number | null }[];
     const s = stats[0];
-    const result = prescreen(
-      { content: v.content, ...v.submission },
-      {
-        submitter:
-          s && s.first_pass_rate !== null
-            ? { submissions: s.decided, firstPassRate: Number(s.first_pass_rate) }
-            : undefined,
-      },
+    const ad = { content: v.content, ...v.submission };
+    const ctx = {
+      submitter:
+        s && s.first_pass_rate !== null
+          ? { submissions: s.decided, firstPassRate: Number(s.first_pass_rate) }
+          : undefined,
+    };
+    const limited = await overClaudeLimit(v.submission.submitter_id);
+    const result = await prescreenWithClaude(
+      ad,
+      limited ? null : runClaude,
+      ctx,
+      limited ? "skipped: submitter over the hourly AI pre-screen limit" : undefined,
     );
     const { error } = await db().rpc("record_prescreen", {
       p_version_id: versionId,
@@ -126,4 +146,25 @@ export interface RuleRow {
 /** Version and status of each rule as stored (the rule text itself lives in code, see rule-text.ts). */
 export async function getRuleRows(): Promise<RuleRow[]> {
   return must(await db().from("rules").select("id, version, enabled, updated_at")) as RuleRow[];
+}
+
+export interface LlmRunRow {
+  model: string | null;
+  error: string | null;
+  latency_ms: number | null;
+  cost_usd: number | null;
+}
+
+/** The Claude run for a version, if one was attempted (its error explains an "unavailable"). */
+export async function getLlmRun(versionId: string): Promise<LlmRunRow | null> {
+  const rows = must(
+    await db()
+      .from("prescreen_runs")
+      .select("model, error, latency_ms, cost_usd")
+      .eq("version_id", versionId)
+      .eq("layer", "llm")
+      .order("created_at", { ascending: false })
+      .limit(1),
+  ) as LlmRunRow[];
+  return rows[0] ?? null;
 }

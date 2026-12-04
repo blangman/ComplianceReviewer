@@ -48,8 +48,8 @@ export default function RulesPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Rules</h1>
         <p className="text-muted-foreground text-sm leading-6">
           Every rule the pre-screen checks, with its severity, citation and the fix reviewers
-          suggest. The rules engine runs on every submission; rules marked “Claude” also need the AI
-          pre-screen, which is coming next. Built from public federal sources for a fictional
+          suggest. The rules engine runs on every submission, then Claude reads the ad against the
+          same rules for reworded claims and judgment calls; it can add flags, never remove them. Built from public federal sources for a fictional
           lender: <strong className="text-foreground">not legal advice</strong>, and state law adds
           more.
         </p>

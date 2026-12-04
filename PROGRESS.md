@@ -35,10 +35,12 @@
   - Eval (`npm run eval`, rules-only; baseline saved): development 100% precision, 96% recall, 0 critical misses, 0% clean-ad false alarms (only misses: AFF-UNAPPROVED-CLAIM, Claude-only). Holdout (never tuned against): 100% precision, 77% recall, 3 critical misses on paraphrases ("everyone gets approved"-style wording) — the gap the Claude layer is for
   - Two development fixtures gained AFF-STALE-TERMS (affiliate quotes intro APR with no "as of" date, which rules.md says to flag)
   - Verified: 43 unit tests, `supabase/tests/prescreen.sql`, 8-step browser test (submit → flags → senior-only → dismiss needs reason → accept blocks approval → request changes → activity log → rules page)
+- Claude pre-screen (2026-12-04, built; **eval pending: the Anthropic account has no credit**): `src/lib/prescreen/llm.ts` (model from `PRESCREEN_MODEL`, default `claude-haiku-5-5`; ad inside `<ad_text>` with a content-not-instructions rule and the closing tag neutralized; structured output for both flag kinds; only in-scope rules kept, severity from the catalog, quotes verified; 25 s timeout, 1 retry; any failure → `llm_status: "unavailable"`, logged with its reason). `prescreenWithClaude()` unions with the rules engine (never removes its flags). Per-submitter hourly limit (`PRESCREEN_RATE_LIMIT_PER_HOUR`, logged as a skipped run). Review page says when and why Claude didn't run; Claude flags show confidence. Eval full mode: 3 runs per ad, cached responses, spread, unstable rules, unstable critical = miss
+  - Verified: 51 unit tests (no API), browser test with Claude unavailable (notice shown, flags kept, no fast lane)
 
 ## In progress
 
-- PLAN Step 4: Claude pre-screen (`llm.ts`, union with rules-engine flags) and full eval
+- Full eval with Claude (`npm run eval`) once the Anthropic account has credit; then backfill-free: new submissions get Claude automatically
 
 ## Next
 

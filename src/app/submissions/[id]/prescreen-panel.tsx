@@ -1,5 +1,5 @@
 import { ROUTE_LABEL } from "@/lib/labels";
-import type { FlagRow } from "@/lib/db/prescreen";
+import type { FlagRow, LlmRunRow } from "@/lib/db/prescreen";
 import type { SubmissionRow } from "@/lib/db/submissions";
 import { highlightSegments } from "@/lib/prescreen/highlight";
 import type { Severity } from "@/lib/prescreen/types";
@@ -52,10 +52,12 @@ export function PrescreenPanel({
   submission: s,
   flags,
   canDecide,
+  llmRun,
 }: {
   submission: SubmissionRow;
   flags: FlagRow[];
   canDecide: boolean;
+  llmRun: LlmRunRow | null;
 }) {
   if (!s.route) {
     return (
@@ -91,10 +93,20 @@ export function PrescreenPanel({
       </header>
 
       <div className="flex flex-col gap-5 px-5 py-4">
+        {s.llm_status !== "ok" && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {s.llm_status === "skipped" && !llmRun
+              ? "Only the rules engine checked this ad (it was pre-screened before the Claude check was switched on)."
+              : `The Claude check didn't run${llmRun?.error ? ` (${claudeReason(llmRun.error)})` : ""}, so only the rules engine checked this ad.`}{" "}
+            Judgment calls such as reworded claims and implied promises are yours, and the ad
+            can&apos;t take the fast lane.
+          </p>
+        )}
         {flags.length === 0 && (
           <p className="text-muted-foreground text-sm">
-            The rules engine found nothing. It checks wording and required elements, not judgment
-            calls, so read the ad in full.
+            {s.llm_status === "ok"
+              ? "Neither the rules engine nor Claude found anything. Both can miss things, so read the ad in full."
+              : "The rules engine found nothing. It checks wording and required elements, not judgment calls, so read the ad in full."}
           </p>
         )}
         {found.length > 0 && (
@@ -197,7 +209,8 @@ function FlagGroup({
               <span className="text-muted-foreground text-xs">
                 {f.rule?.citation}
                 {f.layer === "det" && " · rules engine"}
-                {f.layer === "llm" && " · Claude"}
+                {f.layer === "llm" &&
+                  ` · Claude${f.confidence !== null ? `, ${Math.round(Number(f.confidence) * 100)}% confident` : ""}`}
                 {f.layer === "human" && " · added by a reviewer"}
                 {f.verification === "absence_confirmed" && " · absence confirmed"}
               </span>
@@ -214,6 +227,15 @@ function FlagGroup({
       </ul>
     </div>
   );
+}
+
+/** A short, reviewer-facing reason for a failed Claude run (no request ids or raw API text). */
+function claudeReason(error: string): string {
+  if (/credit balance/i.test(error)) return "the AI account is out of credit";
+  if (/hourly/i.test(error)) return "the hourly AI limit was reached";
+  if (/timed out/i.test(error)) return "it timed out";
+  if (/key/i.test(error)) return "the AI service isn't configured";
+  return "the AI service returned an error";
 }
 
 function Routing({ submission: s }: { submission: SubmissionRow }) {

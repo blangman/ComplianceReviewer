@@ -10,7 +10,7 @@ import {
   StatusBadge,
 } from "@/components/badges";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getFlags, type FlagRow } from "@/lib/db/prescreen";
+import { getFlags, getLlmRun, type FlagRow } from "@/lib/db/prescreen";
 import { getSubmission, type AuditRow, type SubmissionDetail } from "@/lib/db/submissions";
 import {
   AUDIT_LABEL,
@@ -47,7 +47,9 @@ async function Detail({
   if (!detail) notFound();
   const { submission: s, versions, decisions, comments, audit } = detail;
   const current = versions[0];
-  const flags = current ? await getFlags(current.id) : [];
+  const [flags, llmRun] = current
+    ? await Promise.all([getFlags(current.id), getLlmRun(current.id)])
+    : [[], null];
   const now = new Date();
   // Only the reviewer who has the ad open decides flags (the database checks this too).
   const canDecide =
@@ -103,7 +105,7 @@ async function Detail({
             <HighlightedCopy content={current?.content ?? ""} flags={flags} />
           </section>
 
-          <PrescreenPanel submission={s} flags={flags} canDecide={canDecide} />
+          <PrescreenPanel submission={s} flags={flags} canDecide={canDecide} llmRun={llmRun} />
 
           {versions.length > 1 && (
             <section className="bg-background rounded-xl border">
