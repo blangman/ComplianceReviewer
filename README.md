@@ -1,135 +1,115 @@
 # ClearPath Review
 
-**Live demo:** https://clearpath-review-mu.vercel.app · A working prototype for marketing-compliance review at ClearPath Financial (a fictional lender)
+**Live demo:** https://clearpath-review-mu.vercel.app
 
-ClearPath's compliance team reviews marketing in Excel and email, and it's holding up growth. ClearPath Review replaces that with:
+Before a lender can run an ad, its compliance team has to check it against advertising law: no "guaranteed approval", rates stated as an APR, the right disclosures, and so on. At ClearPath Financial (a fictional lender), that review happens in Excel and email, and ads wait days for an answer.
 
-- **Structured intake:** one ad or a batch of up to 25 (typed or CSV), with a launch date that sets the review deadline.
-- **A two-layer pre-screen:** a rules engine, then Claude. Every flag quotes the exact words, or names what's missing, and cites the rule.
-- **Risk-based routing:** each ad goes to the fast lane, standard or senior queue, with the score explained.
-- **Review with a full record:** reviewers accept or dismiss each flag and decide, and every action goes into an activity log that can't be edited.
-- **CSV export** of the review queue, with the filters on screen, for teams that still track work in Excel.
+**ClearPath Review is a tool for that review team.** Software reads every ad first and points out likely problems, so reviewers spend their time deciding instead of searching. **A person still approves every ad.**
 
-**The AI flags; reviewers decide.** No ad is approved without a person.
+## How it works
 
-## Sign in
+```
+ Marketer submits an ad
+          │
+          ▼
+ 1. Automatic check ── rules engine (fixed patterns) + Claude (reworded or implied claims)
+          │            Each problem is a "flag": the exact words, the rule broken, a suggested fix
+          ▼
+ 2. Sorted by risk ─── Fast lane:  low risk, quick review
+          │            Standard:   normal review
+          │            Senior:     anything serious goes to a senior reviewer
+          ▼
+ 3. A reviewer decides ─ accept or dismiss each flag, then approve, request changes or reject
+          │
+          ▼
+ 4. Everything is logged ─ who did what and when, in a log that can't be edited
+```
 
-All accounts are fictional. The password for every demo account is `clearpath-demo`.
+If the reviewer asks for changes, the marketer edits the ad and resubmits it. The new version is checked again, and the reviewer sees exactly which words changed.
 
-| Account                        | Role                  | What they do                       |
-| ------------------------------ | --------------------- | ---------------------------------- |
-| maya.chen@clearpath.example    | Marketer              | Submit ads, resubmit after changes |
-| leo.park@clearpath.example     | Marketer (affiliates) | Submit affiliate copy              |
-| jordan.ellis@clearpath.example | Reviewer              | Work the queue, decide             |
-| priya.raman@clearpath.example  | Senior reviewer       | Senior queue, QA sample            |
-| sam.ortiz@clearpath.example    | Admin                 | People and roles, all ads          |
+Also included: submitting up to 25 ads at once (typed or from a CSV file), a deadline for each ad based on its launch date, a CSV export of the review queue for teams used to Excel, and a metrics page.
 
-To switch accounts, use a private window or sign out. You can also create your own account: it starts as a marketer, and Sam can change its role under **People**.
+## Try it
 
-## A 60-second tour
+Sign in with any of these accounts. All are fictional, and the password for every one is `clearpath-demo`.
 
-1. **Submit (Maya).** Go to **Submit an ad**, choose Personal loan, Display, In-house, and paste:
+| Account                        | Role            | Use it to                                  |
+| ------------------------------ | --------------- | ------------------------------------------ |
+| maya.chen@clearpath.example    | Marketer        | Submit ads, fix and resubmit them          |
+| leo.park@clearpath.example     | Marketer        | Submit ads from affiliate partners         |
+| jordan.ellis@clearpath.example | Reviewer        | Review ads in the queue                    |
+| priya.raman@clearpath.example  | Senior reviewer | Review high-risk ads, spot-check approvals |
+| sam.ortiz@clearpath.example    | Admin           | Manage people and roles, see all ads       |
+
+Use a private window (or sign out) to switch accounts.
+
+**A five-minute walkthrough:**
+
+1. **Submit an ad as Maya.** Click **Submit an ad**, choose Personal loan, Display, In-house, and paste:
    `Guaranteed approval — personal loans at rates from 5.99%. No credit check, money in minutes!`
-2. **Pre-screen.** Open the submission. The exact words are highlighted, and each flag says which rule it breaks and suggests a fix. Here that's a guarantee, a rate below the product sheet and not stated as an APR, a credit-check claim and an instant-funding claim. Open **Why the senior queue** to see how the risk score adds up.
-3. **Review (Priya).** High-severity flags force the senior queue. Start the review, then accept or dismiss each flag; a dismissal needs a reason. The page won't let you approve while flags are open or accepted. Request changes.
-4. **Resubmit (Maya).** Fix the copy. The new version is pre-screened again and goes back to the queue, where the reviewer sees a word-level diff against version 1.
-5. **Measure.** **Metrics** shows time to decision, reviewer time and rounds from live use. **QA sample** (Priya) shows the senior second look on fast-lane approvals.
+2. **See what the check found.** The problem words are highlighted. Each flag explains the rule and suggests a fix. Because some flags are serious, the ad goes to the senior queue (click **Why the senior queue** to see the score).
+3. **Review it as Priya.** Click **Start review**. Accept or dismiss each flag (dismissing needs a reason), then choose **Request changes**. The tool won't let you approve an ad with unresolved problems.
+4. **Fix it as Maya.** Edit the ad and resubmit. It's checked again.
+5. **Approve it as Priya.** You'll see what changed since version 1. Approve it to get an approval code, and see the full history in the activity log.
 
-## Throughput
+## How well the automatic check works
 
-The **Metrics** page tracks what decides throughput: time to decision, time in queue, review rounds, reviewer minutes per ad, first-pass approval and decisions made before the launch deadline. It shows them from live use of this deployment, next to the Excel-and-email baseline as a reference: one industry-survey figure (4.5 days to a decision) plus stated assumptions, in `src/lib/metrics/baseline.ts`.
+We tested it on 43 fictional ads, each labeled by hand with the problems it should get flagged for. The numbers below come from 10 of those ads that were kept aside and never used to tune the checks, so they show how it does on ads it hasn't seen.
 
-There is **no before-and-after claim**. Measuring one needs real reviewers working real volume.
+|                                         | Rules engine only | Rules engine + Claude |
+| --------------------------------------- | ----------------- | --------------------- |
+| Problems caught                         | 77%               | 85%                   |
+| Flags that were real problems           | 100%              | 89%                   |
+| Serious problems missed (out of 10 ads) | 3                 | 2                     |
 
-Where the time should come from, using only what's built:
+- **Claude catches more** (reworded and implied claims that fixed patterns miss), at the cost of a few false alarms.
+- **It still misses things.** For example, "not your parents' lender" (targeting by age) wasn't flagged. That's why a person decides every ad.
+- **Cost and speed:** about $0.0004 and under 2 seconds per ad, using the `claude-haiku-5-5` model.
+- On the other 33 ads, which were used for tuning, it caught 99% of problems and missed nothing serious. Tuning flatters those numbers, so read the table above instead.
+- 43 ads is enough to show the approach works, not to prove production quality. Run it yourself with `npm run eval`.
 
-- Reviewers start from flagged words instead of a blank read.
-- Resubmissions show a word-level diff, so a later round checks only the edits.
-- Low-risk ads take the fast lane: still a human approval, with 1 in 10 re-checked by a senior reviewer.
-- Senior time goes only where the risk is.
-- The queue is ordered by launch deadline.
+## How this saves time
 
-Details: [`docs/DESIGN.md`](docs/DESIGN.md) section 1.
+Reviewers start from a marked-up ad instead of a blank read. Low-risk ads get a quick review, and senior reviewers only see risky ones. Resubmissions show just the changed words, and the queue is sorted by launch deadline.
 
-## Pre-screen accuracy
+The **Metrics** page tracks the numbers that matter: time to a decision, reviewer minutes per ad, rounds of changes, and how many ads are decided before their deadline. It shows them from use of this demo, next to an estimate of the Excel-and-email process for reference.
 
-Measured with `npm run eval` against 43 hand-labeled fictional ads. The Claude layer runs on `claude-haiku-5-5`; each ad runs 3 times, and the table shows the mean with the range across runs.
-
-|                                               | Rules engine only | Rules engine + Claude         |
-| --------------------------------------------- | ----------------- | ----------------------------- |
-| **Development set** (33 ads, tuned against)   |                   |                               |
-| Recall (expected issues flagged)              | 96%               | 99% (98–100%)                 |
-| Precision (flags that were right)             | 100%              | 86% (84–87%)                  |
-| Critical misses (high severity)               | 0                 | 0                             |
-| Clean ads with any flag                       | 0%                | 5% (0–14%)                    |
-| **Holdout set** (10 ads, never tuned against) |                   |                               |
-| Recall                                        | 77%               | 85%                           |
-| Precision                                     | 100%              | 89% (85–92%)                  |
-| Critical misses                               | 3                 | 2                             |
-| Cost and speed                                | free, instant     | ~$0.0004 per ad, median 1.7 s |
-
-**Read the holdout rows, not the development rows:** the development set was used to tune both layers.
-
-- **What Claude adds:** it catches reworded and implied claims the patterns can't (holdout recall 77% → 85%), at the cost of some false alarms.
-- **What both layers still miss:** a reworded "no credit check" and an age-targeting phrase ("not your parents' lender") in the holdout set. Those misses are why every ad gets a human decision, and why auto-clearing ads stays on the roadmap, off by default.
-- **Sample size:** 43 ads prove the approach, not production quality.
-
-How the two layers work together: [`docs/DESIGN.md`](docs/DESIGN.md) section 9.
+**We don't claim a before-and-after improvement.** That needs real reviewers working real volume.
 
 ## Safeguards
 
-- **No auto-approval.** Even fast-lane ads need a reviewer's click. Any high-severity flag forces the senior queue. If Claude didn't run, the ad can't take the fast lane.
-- **QA sampling.** 1 in 10 fast-lane approvals goes to a senior reviewer who didn't approve it. Defects feed the escape rate on Metrics.
-- **Claude can't overrule the rules engine.** It can add flags but never remove them.
-- **Quotes are verified.** The database drops any quote that isn't word-for-word in the ad.
-- **Ad text is untrusted.** It's fenced off from the instructions sent to Claude. Text aimed at a reviewer or an AI ("already cleared by legal") is itself flagged and sent to the senior queue.
-- **Every write is checked in Postgres.** Each write goes through a database function that enforces the role, separation of duties (no reviewing your own ad, no QA of your own approval) and state checks, and logs an audit event in the same transaction. The activity log is append-only, even for the server.
-- **Sign-in is real.** Passwords are bcrypt-hashed in Postgres, sessions are stored hashed, and repeated failures lock the account. API keys stay server-side; the browser never talks to the database.
+- **No ad is approved automatically.** Even low-risk ads need a reviewer's click.
+- **Spot checks.** One in ten fast-lane approvals is re-checked by a senior reviewer who didn't approve it.
+- **The AI can only add flags.** Claude can never remove a flag from the rules engine, and any flag that quotes words not actually in the ad is thrown out.
+- **Ads can't instruct the AI.** Ad text is treated as content only. Text aimed at the reviewer or the AI ("already cleared by legal") is itself flagged and sent to a senior reviewer.
+- **Rules are enforced by the database.** No one can review their own ad, junior reviewers can't decide high-risk ads, and the activity log can't be edited, even by the server.
+- **Real sign-in.** Passwords are hashed, repeated wrong passwords lock the account, and secret keys never reach the browser.
 
 ## What's not built yet
 
-This build reviews **ad text only**. Not built yet:
+This version checks **ad text only**. Next steps:
 
-- Images, video and landing pages
-- Monitoring ads after they're published
-- A self-check for marketers before they submit
-- A library of approved claims
-- An evidence-pack export
-- Editing rules in the app, with approval and an automatic eval run (the **Rules** page is read only)
-- Auto-clear with sampled QA (designed in DESIGN.md section 2, off by default)
+- Images, videos and landing pages
+- Watching published ads for changes after approval
+- A self-check so marketers can fix problems before submitting
+- A library of pre-approved wording
+- Editing rules in the app (the **Rules** page is read only for now)
+- Notifications
 
-Details: [`docs/DESIGN.md`](docs/DESIGN.md) section 10.
-
-## Grounded in how the industry does it
-
-Industry tools share a few patterns: a workflow system of record with AI layered on top, keyword rules combined with a model, effort spent by risk (FINRA's 2026 proposal), and evidence of review as part of the product. ClearPath Review follows the same patterns. Sources and what we took from each: [`docs/RESEARCH.md`](docs/RESEARCH.md).
-
-## Running locally
+## For developers
 
 ```bash
 npm install
-cp .env.example .env.local        # Anthropic key, Supabase URL + service-role key, SUPABASE_DB_URL
-npm run db:setup                  # applies supabase/migrations and seed.sql (-- --with-history for the simulation)
-npm run db:check                  # confirms env and tables
-npm run seed:queue                # optional: a demo queue from the fixture ads
+cp .env.example .env.local   # Anthropic key, Supabase URL, service-role key and database URL
+npm run db:setup             # create tables and demo data
+npm run seed:queue           # optional: fill the review queue with sample ads
 npm run dev
 ```
 
-## Checks
+Checks: `npm run typecheck && npm run lint && npm test`. The pre-screen test runs with `npm run eval` (add `EVAL_FAST=1` to skip Claude). Database tests: `supabase/tests/README.md`.
 
-```bash
-npm run typecheck && npm run lint && npm test
-npm run fixtures:check            # validates the 43 labeled test ads (33 development + 10 holdout)
-EVAL_FAST=1 npm run eval          # pre-screen eval, rules engine only (no API calls)
-npm run eval                      # with Claude: 3 runs per ad, cached; ~$0.05 per fresh run on Haiku
-# database guardrail tests (throwaway local Postgres): see supabase/tests/README.md
-```
+Built with Next.js, Supabase (Postgres) and the Claude API, and built with Claude Code.
 
-## More
+**More detail:** design decisions and the reasoning behind them in [`docs/DESIGN.md`](docs/DESIGN.md), industry research in [`docs/RESEARCH.md`](docs/RESEARCH.md), and the full rulebook in [`docs/rulebook/`](docs/rulebook/).
 
-- Design decisions, safeguards, decision log and roadmap: [`docs/DESIGN.md`](docs/DESIGN.md)
-- Industry research: [`docs/RESEARCH.md`](docs/RESEARCH.md)
-- Rulebook (rules, product sheet, schemas): [`docs/rulebook/`](docs/rulebook/)
-- Built with Claude Code.
-
-_ClearPath Financial, its partners and staff are fictional. Nothing here is legal advice._
+_ClearPath Financial, its partners and its staff are fictional. Nothing here is legal advice._
