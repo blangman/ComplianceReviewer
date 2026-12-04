@@ -47,6 +47,28 @@ Where the gains come from: structured intake (no chasing missing details), the p
 - **Random QA sampling:** 10% of fast-lane approvals (configurable per product, channel and source in `routing_policies.qa_sample_rate`) go to a senior reviewer, who must be someone other than the approver. QA results are tracked as the escape rate.
 - **The track record can't be gamed:** the discount is capped at 10 points, applies only to ads with no flags, and a QA-found defect counts as a first-pass failure for the submitter.
 
+### Roadmap: auto-clear with scheduled sampling (designed, not built, off by default)
+
+The next throughput lever is to stop pre-reviewing the safest ads and **sample them after use** instead, the direction of FINRA's risk-based supervision proposal (Notice 26-14). It isn't built, because what makes it safe isn't built yet either: it rests on the pre-screen, and the pre-screen has to be measured first.
+
+**What would be eligible.** An ad is auto-cleared only if all of these hold. Everything else goes to a reviewer, exactly as today.
+
+- Both layers ran and found nothing: no flags, and `llm_status = ok` (an AI outage means human review).
+- In-house source. **Affiliate ads are never auto-cleared:** the lender answers for its partners' marketing (CFPB Bulletin 2016-02).
+- No rates, payments or other terms that trigger required disclosures (Reg Z), and not a mortgage ad. A missed disclosure found after the ad runs is real exposure, not just a process defect.
+- The submitter has a clean recent record: no QA defects and a first-pass rate above a threshold over the last 90 days.
+
+**How it is checked.** A senior reviewer gets a **weekly random sample (10–20%)** of auto-cleared ads, through the existing QA flow (`complete_qa_sample`). The results are the escape rate.
+
+**Brakes that run without a person.**
+
+- If the sampled escape rate goes over a threshold (for example, 2%), auto-clear switches itself off until an admin re-enables it.
+- A QA defect removes that submitter from auto-clear for a set period.
+
+**Records.** An auto-cleared ad still gets an approval code, logged as "auto-cleared, subject to QA" with the policy version and the pre-screen run behind it. The record never implies a human looked when none did.
+
+**What unlocks it.** Auto-clear stays off until the pre-screen eval shows **zero critical misses** on the eligible kinds of ad, on both the development and holdout sets. Admins switch it on per product, channel and source (`routing_policies`, which already holds the QA sample rate), and it ships off. Before anyone switches it on, the metrics page can show what share of real ads _would_ have qualified, so the decision rests on data. A real lender would also need counsel to sign off on the policy.
+
 ## 3. Two kinds of flag
 
 "Every flag quotes the ad" can't hold for something that isn't there. So:
@@ -104,6 +126,7 @@ This build reviews **ad text**. Real review also covers:
 - **Landing pages:** fetch the URL, review the rendered page and its terms.
 - **Placement and prominence:** fine print size, contrast and proximity to the claim it qualifies (the "clear and conspicuous" standard), which needs layout analysis, not just text.
 - **Post-publication monitoring:** the biggest affiliate risk is an ad changed after approval. Every approved ad carries its approval code (`CP-2026-0042`); a crawler finds partner pages carrying ClearPath codes, compares them with the approved version, and opens a case on drift.
+- **Auto-clear for the lowest-risk ads with weekly sampled QA** (section 2): designed, gated on the eval, off by default.
 - Rule editing with approval and automatic eval (section 8); an editable baseline so a compliance lead can enter their own "before" numbers; SSO and role-based access.
 
 Industry research behind these choices: [`RESEARCH.md`](RESEARCH.md).
